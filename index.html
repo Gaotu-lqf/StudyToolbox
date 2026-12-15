@@ -28,6 +28,8 @@
     --surf-hi:#FFFFFF;
     --surf-lo:#000000;
     --ink:#D9F4FF;
+    --ink-1:#141416;        /* 模板弹窗等固定白底组件用字色 */
+    --sink-1:#F7F7F8;       /* 模板弹窗等固定白底组件用凹陷底色 */
     --ink-2:#9FBEE8;
     --ink-3:#6E86B4;
     --line:rgba(0,240,255,.16);
@@ -1854,6 +1856,20 @@
     filter:drop-shadow(-1px 0 0 #E7E7E9);
   }
 
+
+  /* ============ 窄屏：顶栏换行 + 控件收敛 ============ */
+  @media(max-width:620px){
+    .topbar-in{height:auto;min-height:60px;flex-wrap:wrap;padding:10px 0;gap:9px}
+    .topbar-right{flex:1 1 100%;justify-content:space-between;gap:8px;min-width:0}
+    .tabs{flex:1 1 auto;min-width:0}
+    .tab{padding:8px 10px;font-size:12.5px}
+    .brand{width:100%}
+  }
+  @media(max-width:430px){
+    .theme-txt{display:none}
+    .theme-btn{padding:0 10px;gap:0}
+    .tab{padding:8px 7px;font-size:12px}
+  }
 </style>
 </head><body><svg class="lg-svg" aria-hidden="true" focusable="false">
   <filter id="lgLens" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
@@ -4640,4 +4656,176 @@
 <!-- 模板悬浮预览 -->
 <div class="tplpreview" id="tplPreview" aria-hidden="true"></div>
 
+
+<!-- ================= 页面自检探针 ================= -->
+<script>
+/* 构建期自检的运行时部分（A 档）：
+   页面加载后自动体检；发现样式/结构异常时，顶部弹出橙色横幅。
+   设计原则：
+   - 横幅全部用内联样式，不依赖样式表 —— 样式表坏了也要能显示
+   - 探针自身 try/catch 包裹，任何内部异常都静默降级，绝不影响页面功能
+   - 只读检查，不修改任何业务数据
+*/
+(function(){
+  "use strict";
+  var problems = [];
+  var errs = [];
+  window.addEventListener('error', function(e){
+    if(errs.length < 5) errs.push(String(e.message || e.error || '未知错误'));
+  });
+
+  function add(msg){ if(problems.indexOf(msg) < 0) problems.push(msg); }
+
+  function check(){
+    try{
+      /* ---- 1. 样式表是否被解析 ---- */
+      var sheetCount = 0, ruleCount = 0, parseErr = 0;
+      for(var i=0;i<document.styleSheets.length;i++){
+        sheetCount++;
+        var s = document.styleSheets[i];
+        try{ ruleCount += s.cssRules.length; }
+        catch(e){ parseErr++; }
+      }
+      if(sheetCount === 0) add('未找到任何样式表，页面样式完全缺失');
+      else if(ruleCount < 100) add('样式表规则数异常偏少（' + ruleCount + ' 条），CSS 可能被截断');
+      if(parseErr > 0) add('有 ' + parseErr + ' 个样式表无法解析');
+
+      /* ---- 2. 全局 box-sizing 是否生效 ---- */
+      var probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;left:-9999px;top:0;width:100px;padding:10px;border:2px solid #000;';
+      document.body.appendChild(probe);
+      var bs = getComputedStyle(probe).boxSizing;
+      var pw = probe.offsetWidth;
+      document.body.removeChild(probe);
+      if(bs !== 'border-box') add('全局 box-sizing 未生效（当前 ' + bs + '），输入框可能溢出或重叠');
+      else if(pw !== 100) add('盒模型计算异常（探针宽 ' + pw + '，应为 100）');
+
+      /* ---- 3. 基础重置规则 ---- */
+      var bodyCS = getComputedStyle(document.body);
+      if(parseFloat(bodyCS.marginTop) !== 0) add('body 外边距未重置（' + bodyCS.marginTop + '），页面整体偏移');
+      if(!bodyCS.fontFamily || bodyCS.fontFamily.indexOf('sans-serif') < 0) add('body 字体未设置');
+
+      /* ---- 4. CSS 变量是否可解析 ---- */
+      var rootCS = getComputedStyle(document.documentElement);
+      ['--base','--surf','--ink','--accent','--edge'].forEach(function(v){
+        var val = rootCS.getPropertyValue(v);
+        if(!val || !val.trim()) add('CSS 变量 ' + v + ' 未定义');
+      });
+
+      /* ---- 5. 关键节点是否存在 ---- */
+      ['tabs','total','quoteBody','quotePanel','quoteFold','quoteTotal','quoteBest','themeBtn'].forEach(function(id){
+        if(!document.getElementById(id)) add('缺少关键节点 #' + id);
+      });
+
+      /* ---- 6. 重复 id ---- */
+      var seen = {}, dup = [];
+      var all = document.querySelectorAll('[id]');
+      for(var j=0;j<all.length;j++){
+        var id = all[j].id;
+        if(seen[id]) { if(dup.indexOf(id)<0) dup.push(id); }
+        seen[id] = 1;
+      }
+      if(dup.length) add('存在重复 id：' + dup.join('、'));
+
+      /* ---- 7. 横向溢出 ---- */
+      var de = document.documentElement;
+      if(de.scrollWidth > de.clientWidth + 2){
+        add('页面出现横向溢出（' + de.scrollWidth + ' > ' + de.clientWidth + '）');
+      }
+
+      /* ---- 8. 运行时 JS 错误 ---- */
+      errs.forEach(function(e){ add('脚本错误：' + e); });
+
+      if(problems.length) showBanner(problems);
+    }catch(e){
+      /* 探针自身异常 —— 静默降级，绝不影响页面 */
+      try{ console.warn('selfcheck probe failed silently:', e); }catch(e2){}
+    }
+  }
+
+  function showBanner(list){
+    if(document.getElementById('__sc_banner')) return;
+    var b = document.createElement('div');
+    b.id = '__sc_banner';
+    b.setAttribute('role','alert');
+    b.setAttribute('style',
+      'position:fixed;left:0;right:0;top:0;z-index:2147483000;' +
+      'background:#FFF4E5;color:#7A3B00;border-bottom:2px solid #E8352F;' +
+      'font:13px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;' +
+      'padding:12px 18px;box-shadow:0 6px 24px rgba(0,0,0,.18)');
+
+    var wrap = document.createElement('div');
+    wrap.setAttribute('style','max-width:1240px;margin:0 auto;display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap');
+
+    var icon = document.createElement('div');
+    icon.setAttribute('style',
+      'flex:none;width:22px;height:22px;border-radius:50%;background:#E8352F;color:#fff;' +
+      'display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-top:1px');
+    icon.textContent = '!';
+
+    var main = document.createElement('div');
+    main.setAttribute('style','flex:1 1 320px;min-width:0');
+    var t = document.createElement('div');
+    t.setAttribute('style','font-weight:800;font-size:13.5px;margin-bottom:3px');
+    t.textContent = '页面自检发现 ' + list.length + ' 处异常，可能是样式或结构受损';
+    main.appendChild(t);
+    var ul = document.createElement('ul');
+    ul.setAttribute('style','margin:0;padding-left:18px;color:#8A4B12');
+    list.forEach(function(m){
+      var li = document.createElement('li');
+      li.textContent = m;
+      ul.appendChild(li);
+    });
+    main.appendChild(ul);
+
+    var btns = document.createElement('div');
+    btns.setAttribute('style','flex:none;display:flex;gap:8px;align-items:center');
+
+    var copy = document.createElement('button');
+    copy.type = 'button';
+    copy.setAttribute('style',
+      'height:30px;padding:0 12px;border-radius:8px;border:1px solid #E8352F;background:#E8352F;color:#fff;' +
+      'font:600 12px inherit;cursor:pointer');
+    copy.textContent = '复制详情';
+    copy.addEventListener('click', function(){
+      var txt = '小小工具箱 · 页面自检报告\n时间：' + new Date().toLocaleString() + '\n\n' +
+                list.map(function(m,i){ return (i+1) + '. ' + m; }).join('\n');
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('style','position:fixed;left:-9999px');
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand('copy'); copy.textContent = '已复制'; }
+      catch(e){ copy.textContent = '复制失败'; }
+      document.body.removeChild(ta);
+      setTimeout(function(){ copy.textContent = '复制详情'; }, 1800);
+    });
+
+    var dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.setAttribute('style',
+      'height:30px;padding:0 12px;border-radius:8px;border:1px solid #D9A25E;background:#fff;color:#7A3B00;' +
+      'font:600 12px inherit;cursor:pointer');
+    dismiss.textContent = '忽略';
+    dismiss.addEventListener('click', function(){ if(b.parentNode) b.parentNode.removeChild(b); });
+
+    btns.appendChild(copy);
+    btns.appendChild(dismiss);
+    wrap.appendChild(icon);
+    wrap.appendChild(main);
+    wrap.appendChild(btns);
+    b.appendChild(wrap);
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+
+  /* 布局稳定后再查溢出 */
+  if(document.readyState === 'complete'){
+    check();
+    setTimeout(check, 400);
+  }else{
+    window.addEventListener('load', function(){ check(); setTimeout(check, 400); });
+  }
+})();
+</script>
+<!-- ==================================================== -->
 </body></html>
