@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="cyberpunk"><head>
+<html lang="zh-CN" data-theme="minimal"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>小小工具箱</title>
@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23557A6B%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2326382F%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%272%27%20y%3D%272%27%20width%3D%2760%27%20height%3D%2760%27%20rx%3D%2715%27%20fill%3D%27url(%23g)%27%2F%3E%3Cpath%20d%3D%27M6%2024a10%2010%200%200%201%2010-10h32%27%20fill%3D%27none%27%20stroke%3D%27rgba(255%2C255%2C255%2C.30)%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Cg%20stroke%3D%27%23FFB454%27%20stroke-width%3D%274%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%2027h36a3%203%200%200%201%203%203v19a3%203%200%200%201-3%203H14a3%203%200%200%201-3-3V30a3%203%200%200%201%203-3z%27%2F%3E%3Cpath%20d%3D%27M24%2027v-5a4%204%200%200%201%204-4h8a4%204%200%200%201%204%204v5%27%2F%3E%3Cpath%20d%3D%27M11%2038h42%27%2F%3E%3Cpath%20d%3D%27M29%2038h6%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"> <style>
   /* ============================================================
   /* ============================================================
-     赛博朋克 · Cyberpunk
+     默认主题：简约现代 · Minimal Modern（赛博朋克为可切换主题）
      规则：
      1. 近黑底 + 网格线，构成虚拟空间
      2. 霓虹青 #00F0FF 与霓虹洋红 #FF2E97 双主色
@@ -28,8 +28,9 @@
     --surf-hi:#FFFFFF;
     --surf-lo:#000000;
     --ink:#D9F4FF;
-    --ink-1:#141416;        /* 模板弹窗等固定白底组件用字色 */
-    --sink-1:#F7F7F8;       /* 模板弹窗等固定白底组件用凹陷底色 */
+    --ink-1:#141416;          /* 模板弹窗等固定白底组件用字色 */
+    --sink-1:#F7F7F8;         /* 模板弹窗等固定白底组件用凹陷底色 */
+    --foot-ink:#8E887C;       /* 页脚文字色（简约主题下用 --ink-3 覆盖） */
     --ink-2:#9FBEE8;
     --ink-3:#6E86B4;
     --line:rgba(0,240,255,.16);
@@ -137,7 +138,7 @@
     box-shadow:var(--topbar-sh);
     position:relative; z-index:100;
   }
-  .topbar-in{height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .topbar-in{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
   .brand{display:flex;align-items:center;gap:11px;min-width:0}
   .mark{
     width:34px;height:34px;flex:none;border-radius:10px;
@@ -184,6 +185,11 @@
     font-weight:700;padding:5px 11px;border-radius:7px;background:var(--surf);
     box-shadow:var(--raise-sm);white-space:nowrap;
   }
+
+  /* 主题切换：瞬时生效，不做全站颜色渐变 */
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after{transition:none !important;animation:none !important}
 
   /* ============ 布局 ============ */
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
@@ -688,7 +694,7 @@
   }
   textarea.ctl{height:auto;min-height:190px;padding:13px;resize:vertical;line-height:1.75;font-size:13px}
 
-  footer{text-align:center;font-size:11.5px;color:#A9A296;padding:22px 0 8px}
+  footer{text-align:center;font-size:11.5px;color:var(--foot-ink);padding:22px 0 8px}
   .hide{display:none !important}
 
   /* 降低动效偏好 */
@@ -703,7 +709,7 @@
   .lg-svg{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}  
   textarea.ctl{height:auto;min-height:190px;padding:13px;resize:vertical;line-height:1.75;font-size:13px}
 
-  footer{text-align:center;font-size:11.5px;color:#A9A296;padding:22px 0 8px}
+  footer{text-align:center;font-size:11.5px;color:var(--foot-ink);padding:22px 0 8px}
   .hide{display:none !important}
 
   /* 降低动效偏好 */
@@ -764,7 +770,9 @@
     --surf-lo:#E9E9EB;
     --ink:#141416;
     --ink-2:#5A5C63;
-    --ink-3:#6E727C;
+    --ink-3:#666A73;
+    --foot-ink:#5E6169;
+    --btn-ink:#141416;         /* 按钮前景色：简约主题为深墨（:root 的浅青在白底上不可见） */
     --line:#E7E7E9;
     --accent:#111114;
     --accent-2:#000;
@@ -847,7 +855,7 @@
   [data-theme="minimal"] body::before{content:none}
   [data-theme="minimal"] body::after{opacity:0}
   [data-theme="minimal"] .topbar{background:var(--topbar-face);border-bottom:1px solid var(--line);box-shadow:none}
-  [data-theme="minimal"] .topbar-in{height:56px}
+  [data-theme="minimal"] .topbar-in{min-height:56px}
   [data-theme="minimal"] .mark{background:var(--mark-face);color:var(--mark-ink);box-shadow:none;border-radius:8px}
   [data-theme="minimal"] .card{
     background:var(--surf);border:1px solid var(--line);box-shadow:none;padding:18px 20px 16px;
@@ -1465,7 +1473,8 @@
 
 
   /* ============================================================
-     赛博朋克 · Cyberpunk（cyberpunk 主题结构层）
+     默认主题：简约现代 · Minimal Modern
+     —— cyberpunk 主题结构层（可在右上角切换）
      —— 变量已在 :root 定义，这里处理网格底、霓虹发光与切角
      ============================================================ */
   [data-theme="cyberpunk"] body{background:var(--base);position:relative}
@@ -1654,7 +1663,7 @@
     background:var(--toast-bg);border:1px solid rgba(0,240,255,.4);
     box-shadow:0 0 0 1px rgba(0,240,255,.14), 0 12px 34px rgba(0,240,255,.2);
   }
-  [data-theme="cyberpunk"] footer{color:#4E648C}
+  [data-theme="cyberpunk"] footer{color:#7B94C4}
   [data-theme="cyberpunk"] .sc-lock{color:#8FA8D4}
 
   /* ============================================================
@@ -1732,14 +1741,14 @@
   }
   .qadd:hover{color:#C42B26;background:#fff}
   .qadd:active{transform:translateY(1px) scale(.98);box-shadow:none}
-  .quote-foot .qf-l{color:#8A8F98}
+  .quote-foot .qf-l{color:#6E727C}
   .quote-foot .qf-l b{color:#E8352F}
-  .quote-note{color:#8A8F98}
+  .quote-note{color:#6E727C}
   .quote-note b{color:#E8352F}
   .brand-foot{border-top:1px solid #F0F0F2}
-  .brand-values{color:#8A8F98}
+  .brand-values{color:#6E727C}
   .brand-values i{opacity:.4}
-  .brand-mission{color:#8A8F98}
+  .brand-mission{color:#6E727C}
   .brand-mission b{color:#5A5C63}
   /* 拖拽反馈（白底版本） */
   .qghost{
@@ -1859,7 +1868,11 @@
 
   /* ============ 窄屏：顶栏换行 + 控件收敛 ============ */
   @media(max-width:620px){
-    .topbar-in{height:auto;min-height:60px;flex-wrap:wrap;padding:10px 0;gap:9px}
+    .topbar-in,
+    [data-theme="minimal"] .topbar-in,
+    [data-theme="cyberpunk"] .topbar-in{
+      height:auto;min-height:60px;flex-wrap:wrap;padding:9px 0;gap:8px;align-content:center
+    }
     .topbar-right{flex:1 1 100%;justify-content:space-between;gap:8px;min-width:0}
     .tabs{flex:1 1 auto;min-width:0}
     .tab{padding:8px 10px;font-size:12.5px}
@@ -1869,6 +1882,14 @@
     .theme-txt{display:none}
     .theme-btn{padding:0 10px;gap:0}
     .tab{padding:8px 7px;font-size:12px}
+  }
+
+  /* ============ 窄屏：简约现代默认主题的收尾 ============ */
+  @media(max-width:620px){
+    .silk{display:none}
+    .pagehead{padding:18px 0 14px;align-items:flex-start}
+    .pagehead h1{font-size:21px}
+    .quote-note{padding-right:0}
   }
 </style>
 </head><body><svg class="lg-svg" aria-hidden="true" focusable="false">
@@ -4447,26 +4468,31 @@
 
   /* ================= 主题切换 ================= */
   var THEMES = {
-    cyberpunk: {
-      name:'赛博朋克',
-      ico:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z'/><circle cx='12' cy='12' r='2.6'/><path d='M12 9.4V6.2M12 17.8v-3.2M8.3 10.2 5.6 8.6M15.7 10.2l2.7-1.6M8.3 13.8l-2.7 1.6M15.7 13.8l2.7 1.6'/></svg>"
-    },
     minimal: {
       name:'简约现代',
       ico:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='3.5' y='3.5' width='17' height='17' rx='2.5'/><path d='M7.5 12h9'/></svg>"
+    },
+    cyberpunk: {
+      name:'赛博朋克',
+      ico:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z'/><circle cx='12' cy='12' r='2.6'/><path d='M12 9.4V6.2M12 17.8v-3.2M8.3 10.2 5.6 8.6M15.7 10.2l2.7-1.6M8.3 13.8l-2.7 1.6M15.7 13.8l2.7 1.6'/></svg>"
     }
   };
-  var THEME_KEY = 'ttb_theme';
-  var themeKey = 'cyberpunk';
-  // 旧版主题键迁移（tactile 已改为 cyberpunk）
-  var LEGACY_THEME = { tactile:'cyberpunk' };
+  var THEME_KEY = 'ttb_theme_v2';
+  var themeKey = 'minimal';
+  // 旧版主题键迁移（tactile → minimal）；cyberpunk 仍是有效键，保留为显式兜底
+  var LEGACY_THEME = { tactile:'minimal', cyberpunk:'cyberpunk' };
   function applyTheme(key, persist){
     if(!THEMES[key]){
       if(LEGACY_THEME[key] && THEMES[LEGACY_THEME[key]]) key = LEGACY_THEME[key];
-      else key = 'cyberpunk';
+      else key = 'minimal';
     }
     themeKey = key;
-    document.documentElement.setAttribute('data-theme', key);
+    var root = document.documentElement;
+    // 主题切换期间禁用过渡：颜色瞬时到位，不留中间态
+    root.classList.add('theme-switching');
+    root.setAttribute('data-theme', key);
+    void root.offsetWidth;   // 强制重算，确保新样式已生效
+    root.classList.remove('theme-switching');
     var ico = $('#themeIco'), txt = $('#themeTxt'), btn = $('#themeBtn');
     if(ico) ico.innerHTML = THEMES[key].ico;
     if(txt) txt.textContent = THEMES[key].name;
@@ -4625,8 +4651,8 @@
   paintQuoteTotals();
   render();
   scInit();
-  var savedTheme = 'cyberpunk';
-  try{ savedTheme = localStorage.getItem(THEME_KEY) || 'cyberpunk'; }catch(e){}
+  var savedTheme = 'minimal';
+  try{ savedTheme = localStorage.getItem(THEME_KEY) || 'minimal'; }catch(e){}
   applyTheme(savedTheme, false);
   var themeBtn = $('#themeBtn');
   if(themeBtn) themeBtn.addEventListener('click', function(e){
