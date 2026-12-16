@@ -55,6 +55,19 @@
   /* ---- 材质变量（各主题共用结构，只换值） ---- */
   --btn-face:#12102A;
   --btn-ink:#BFEFFF;
+  /* ---- 按键动效参数（两套主题各自覆写）---- */
+  --mo-hover-y:-1px;        /* hover 浮起距离 */
+  --mo-press-y:2px;         /* active 下沉距离 */
+  --mo-press-scale:.96;     /* active 缩放 */
+  --mo-hover-glow:0 0 0 1px rgba(0,240,255,.35), 0 6px 18px rgba(0,240,255,.16);
+  --mo-press-glow:inset 0 2px 5px rgba(0,0,0,.34);
+  --mo-hover-line:rgba(0,240,255,.5);
+  --mo-press-line:rgba(0,240,255,.75);
+  --mo-primary-glow:0 4px 16px rgba(99,102,241,.45);   /* 主按钮（实心色块）用同色系外发光 */
+  --mo-hover-bg:rgba(0,240,255,.10);
+  --mo-dur-hover:.18s;
+  --mo-dur-press:.05s;
+  --mo-dur-release:.22s;
   --btn-sh:0 0 10px rgba(0,240,255,.14);
   --btn-sh-full:0 0 0 1px rgba(0,240,255,.34), 0 0 14px rgba(0,240,255,.18);
   --btn-sh-2:0 0 0 1px rgba(0,240,255,.24), 0 0 10px rgba(0,240,255,.12);
@@ -700,6 +713,10 @@
   /* 降低动效偏好 */
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+    /* 关闭所有按键位移反馈，避免残留 transform 造成的错位 */
+    .sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+    .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn,
+    .dd-btn, .tab, .vip-toggle, .ctl{ transform:none !important; }
   }
 
 /* ============================================================
@@ -715,6 +732,10 @@
   /* 降低动效偏好 */
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+    /* 关闭所有按键位移反馈，避免残留 transform 造成的错位 */
+    .sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+    .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn,
+    .dd-btn, .tab, .vip-toggle, .ctl{ transform:none !important; }
   }
 
 
@@ -773,6 +794,19 @@
     --ink-3:#666A73;
     --foot-ink:#5E6169;
     --btn-ink:#141416;         /* 按钮前景色：简约主题为深墨（:root 的浅青在白底上不可见） */
+    /* ---- 简约现代的动效：克制，靠细描边与位移，不做重投影 ---- */
+    --mo-hover-y:-1px;
+    --mo-press-y:2px;
+    --mo-press-scale:.96;
+    --mo-hover-glow:0 0 0 1px rgba(20,20,22,.05), 0 4px 12px rgba(20,20,22,.07);
+    --mo-press-glow:inset 0 2px 4px rgba(20,20,22,.16);
+    --mo-hover-line:#141416;
+    --mo-press-line:#141416;
+    --mo-primary-glow:0 4px 14px rgba(79,70,229,.30);   /* 主按钮（实心色块）用同色系外发光 */
+    --mo-hover-bg:#F4F4F5;
+    --mo-dur-hover:.18s;
+    --mo-dur-press:.05s;
+    --mo-dur-release:.22s;
     --line:#E7E7E9;
     --accent:#111114;
     --accent-2:#000;
@@ -1890,6 +1924,174 @@
     .pagehead{padding:18px 0 14px;align-items:flex-start}
     .pagehead h1{font-size:21px}
     .quote-note{padding-right:0}
+  }
+
+  /* ============================================================
+     统一按键动效
+     hover = 浮起 + 描边加深 + 柔和光晕
+     active = 瞬时下沉（硬切，无缓动）
+     松手 = 弹性回弹
+     ============================================================ */
+  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button,
+  .cfbtn, .cffoot .tplbtn, .dd-btn, .qdel, .tab, .vip-toggle),
+  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button,
+  .cfbtn, .cffoot .tplbtn, .dd-btn, .qdel, .tab, .vip-toggle),
+  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button,
+  .cfbtn, .cffoot .tplbtn, .dd-btn, .qdel, .tab, .vip-toggle){
+    transition:
+      transform var(--mo-dur-hover) var(--ease),
+      box-shadow var(--mo-dur-hover) var(--ease),
+      background-color var(--mo-dur-hover) var(--ease),
+      border-color var(--mo-dur-hover) var(--ease),
+      color var(--mo-dur-hover) var(--ease);
+    will-change: transform;
+  }
+  /* hover：浮起 + 描边加深 + 光晕 */
+  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):hover,
+  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):hover,
+  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):hover{
+    transform: translateY(var(--mo-hover-y));
+    box-shadow: var(--mo-hover-glow);
+  }
+  /* active：瞬时下沉，硬切无缓动 */
+  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle):active,
+  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle):active,
+  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle):active{
+    transform: translateY(var(--mo-press-y)) scale(var(--mo-press-scale));
+    box-shadow: var(--mo-press-glow);
+    border-color: var(--mo-press-line);
+    transition-duration: var(--mo-dur-press);
+    transition-timing-function: linear;
+  }
+  /* 主按钮是实心色块：用同色系外发光表达浮起，避免通用光晕在色块边缘形成灰白描边 */
+  :is(.sbtn.primary, .sc-chip.active):hover,
+  [data-theme="minimal"] :is(.sbtn.primary, .sc-chip.active):hover,
+  [data-theme="cyberpunk"] :is(.sbtn.primary, .sc-chip.active):hover{
+    box-shadow: var(--mo-primary-glow);
+    border-color: transparent;
+  }
+
+  /* 按下时底色压暗一档，让「已按下」更明确 */
+  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .diff-fix, .cfbtn, .dd-btn, .tab):active{
+    filter: brightness(.94);
+  }
+  /* 主按钮按下：实心块不描边，靠下沉 + 缩放 + 压暗表达 */
+  :is(.sbtn.primary, .sc-chip.active):active,
+  [data-theme="minimal"] :is(.sbtn.primary, .sc-chip.active):active,
+  [data-theme="cyberpunk"] :is(.sbtn.primary, .sc-chip.active):active{
+    border-color: transparent;
+  }
+  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .diff-fix, .cfbtn, .dd-btn, .tab):active{
+    filter: brightness(.88);
+  }
+  /* 松手回弹 */
+  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):not(:active):not(:focus-visible),
+  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):not(:active):not(:focus-visible),
+  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):not(:active):not(:focus-visible){
+    transition:
+      transform var(--mo-dur-release) var(--spring),
+      box-shadow var(--mo-dur-release) var(--ease),
+      background-color var(--mo-dur-release) var(--ease),
+      border-color var(--mo-dur-release) var(--ease),
+      color var(--mo-dur-release) var(--ease);
+  }
+  /* 虚线框按钮（添加课程）：保持虚线语义，只加深虚线与底色 */
+  .qadd{
+    transition:
+      transform var(--mo-dur-hover) var(--ease),
+      box-shadow var(--mo-dur-hover) var(--ease),
+      background-color var(--mo-dur-hover) var(--ease),
+      border-color var(--mo-dur-hover) var(--ease),
+      color var(--mo-dur-hover) var(--ease);
+  }
+  :is(.qadd):hover,
+  [data-theme="minimal"] .qadd:hover,
+  [data-theme="cyberpunk"] .qadd:hover{
+    transform: translateY(var(--mo-hover-y));
+    border-color: var(--edge-hi);
+    background: var(--accent-soft);
+    box-shadow: 0 4px 12px rgba(20,20,22,.06);
+  }
+  :is(.qadd):active,
+  [data-theme="minimal"] .qadd:active,
+  [data-theme="cyberpunk"] .qadd:active{
+    transform: translateY(var(--mo-press-y)) scale(var(--mo-press-scale));
+    box-shadow: var(--mo-press-glow);
+    transition-duration: var(--mo-dur-press);
+    transition-timing-function: linear;
+  }
+  .qadd:not(:active):not(:focus-visible){
+    transition:
+      transform var(--mo-dur-release) var(--spring),
+      box-shadow var(--mo-dur-release) var(--ease),
+      background-color var(--mo-dur-release) var(--ease),
+      border-color var(--mo-dur-release) var(--ease),
+      color var(--mo-dur-release) var(--ease);
+  }
+
+  /* 键盘焦点：可见焦点环 */
+  .sbtn:focus-visible, .copybtn:focus-visible, .theme-btn:focus-visible,
+  .sc-chip:focus-visible, .sc-lock:focus-visible, .del:focus-visible,
+  .addbtn:focus-visible, .qtool:focus-visible, .tplbtn:focus-visible,
+  .diff-fix:focus-visible, .stepper button:focus-visible, .cfbtn:focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* 输入框：聚焦时轻微上浮 + 描边强调 */
+  .ctl, .dd-btn{
+    transition:
+      transform var(--mo-dur-hover) var(--ease),
+      box-shadow var(--mo-dur-hover) var(--ease),
+      border-color var(--mo-dur-hover) var(--ease),
+      background-color var(--mo-dur-hover) var(--ease);
+  }
+  .ctl:hover, .dd-btn:hover{ border-color: var(--mo-hover-line); }
+  .ctl:focus, .dd-btn:focus-visible{
+    transform: translateY(var(--mo-hover-y));
+    box-shadow: var(--mo-hover-glow);
+    border-color: var(--accent);
+    outline: none;
+  }
+  .ctl:focus:not(:focus-visible){ box-shadow: none; transform: none; }
+
+  /* ============================================================
+     按下残留态（press-hold）
+     真实点击的 :active 只有 ~80ms，人眼抓不到。
+     JS 在 pointerup 时给元素加 .press-hold，持续 ~140ms 后移除，
+     期间维持压下视觉 —— 形成「按下去 → 短暂保持 → 弹回」的完整闭环。
+     ============================================================ */
+  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle).press-hold,
+  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle).press-hold,
+  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle).press-hold{
+    transform: translateY(var(--mo-press-y)) scale(var(--mo-press-scale));
+    box-shadow: var(--mo-press-glow);
+    transition-duration: var(--mo-dur-press);
+    transition-timing-function: linear;
+  }
+  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .diff-fix, .cfbtn, .dd-btn, .tab).press-hold{
+    filter: brightness(.94);
+  }
+  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
+  .qtool, .tplbtn, .diff-fix, .cfbtn, .dd-btn, .tab).press-hold{
+    filter: brightness(.88);
   }
 </style>
 </head><body><svg class="lg-svg" aria-hidden="true" focusable="false">
@@ -4529,6 +4731,37 @@
 
   // 报价单能力对外暴露（便于自动化校验）
   window.__quoteApi = { copyImage:copyQuoteImage, drawCanvas:drawQuoteCanvas, state:function(){ return { total:quoteTotalValue(), best:quoteBestValue(), manual:quoteManual }; } };
+
+
+  /* ================= 按下残留反馈 =================
+     :active 只持续约 80ms，肉眼难以捕捉。
+     点击后在元素上留一个 .press-hold 类维持约 140ms，
+     让「按下去了」被明确感知，随后自然回弹。 */
+  (function(){
+    'use strict';
+    var SEL = '.sbtn,.copybtn,.theme-btn,.sc-chip,.sc-lock,.del,.addbtn,' +
+              '.qtool,.tplbtn,.qadd,.diff-fix,.stepper button,.cfbtn,.dd-btn,.tab,.vip-toggle';
+    var HOLD = 140;
+    var timer = null;
+    function release(){
+      document.querySelectorAll('.press-hold').forEach(function(el){ el.classList.remove('press-hold'); });
+    }
+    document.addEventListener('pointerup', function(e){
+      // 键盘触发（Enter/Space）不参与，按钮自身已有 focus 反馈
+      if(e.type === 'keyup') return;
+      var el = e.target && e.target.closest ? e.target.closest(SEL) : null;
+      if(!el) return;
+      el.classList.add('press-hold');
+      if(timer) clearTimeout(timer);
+      timer = setTimeout(function(){
+        el.classList.remove('press-hold');
+        timer = null;
+      }, HOLD);
+    }, true);
+    // 指针移出窗口时清理，避免残留态卡住
+    window.addEventListener('blur', release);
+    document.addEventListener('pointercancel', release);
+  })();
 
   /* ================= P0：客户信息 / 草稿 / 打印 / 阶梯提示 ================= */
   var DRAFT_KEY = 'ttb_quote_draft';
