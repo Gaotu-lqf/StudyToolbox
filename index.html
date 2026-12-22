@@ -2610,8 +2610,13 @@
     selfTerms.forEach(function(t){ segs.push('('+t+')'); });
     var calcTotal = segs.join(' + ') + ' = ' + fmtPlain(total);
 
+    // subjectCount = 折扣科数（自命题不计入）；allCount = 实际总科目数
+    var selfCount = selfItems.length;
+    var allCount  = pubCount + unifiedCount + selfCount;
+
     return {
       pubCount:pubCount, unifiedCount:unifiedCount, subjectCount:subjectCount,
+      selfCount:selfCount, allCount:allCount,
       baseAmount:baseAmount, rateInfo:rateInfo, publicPart:publicPart,
       isVip:isVip, deduct:deduct,
       selfItems:selfItems, selfAmount:selfAmount, total:total, origin:origin,
@@ -2761,17 +2766,25 @@
 
     $('#origin').textContent = yuan(res.origin);
     $('#save').textContent = yuan(res.save);
-    $('#subjCount').textContent = res.subjectCount + ' 科';
+    $('#subjCount').textContent = res.allCount + ' 科';
     $('#pubSub').textContent = yuan(PUBLIC_PRICE * res.pubCount);
 
     var rateHtml = res.rateInfo && res.baseAmount>0
       ? '折扣档位 <b>'+res.rateInfo.label+'</b>'
       : (res.selfAmount>0 ? '仅自命题按课时计费 <b>不参与科数折扣</b>' : '折扣档位：—');
-    var rateNote = res.rateInfo && res.baseAmount>0
-      ? (res.isVip
-          ? '公共课 '+res.pubCount+' 科 + 统考专业课 '+res.unifiedCount+' 科 · 老学员统一 7 折，¥200 券不可用'
-          : '公共课 '+res.pubCount+' 科 + 统考专业课 '+res.unifiedCount+' 科')
-      : '';
+    // 课程组合说明：按实际构成拼装，自命题必须显式列出
+    var combo = [];
+    if(res.pubCount>0)     combo.push('公共课 '+res.pubCount+' 科');
+    if(res.unifiedCount>0) combo.push('统考专业课 '+res.unifiedCount+' 科');
+    if(res.selfCount>0)    combo.push('自命题 '+res.selfCount+' 科');
+    var rateNote = combo.join(' + ');
+    if(res.isVip && res.baseAmount>0){
+      rateNote += ' · 老学员统一 7 折，¥200 券不可用';
+    }else if(res.selfCount>0){
+      rateNote += res.subjectCount>0
+        ? '（自命题不计入折扣科数）'
+        : '（按课时计费，不参与科数折扣）';
+    }
     if(rateHtml !== lastRate){ $('#rateLab').innerHTML = rateHtml; lastRate = rateHtml; }
     $('#rateNote').textContent = rateNote;
 
