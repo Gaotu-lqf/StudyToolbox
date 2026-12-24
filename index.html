@@ -1263,6 +1263,19 @@
     background:transparent;box-shadow:none;cursor:default;
   }
   .qtable tfoot td .qcell.qauto:hover{background:transparent}  /* 工具条 */
+  /* 「全科优惠后最低」被手动改过：虚线描边提示它已脱离自动跟随 */
+  .qtable tfoot td .qcell.qsum.is-manual{
+    box-shadow:inset 0 1px 2px rgba(112,100,78,.20),inset 0 -1px 0 rgba(255,255,255,.75),
+               0 0 0 1.5px rgba(232,53,47,.42);
+  }
+  .qbest-auto{
+    margin-left:8px;padding:0 9px;height:22px;line-height:22px;border-radius:6px;
+    font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;vertical-align:middle;
+    border:1px solid rgba(232,53,47,.34);background:rgba(232,53,47,.06);color:#E8352F;
+    transition:background .15s var(--ease),border-color .15s var(--ease);
+  }
+  .qbest-auto:hover{background:rgba(232,53,47,.14);border-color:rgba(232,53,47,.6)}
+  .qbest-auto[hidden]{display:none}
   .qtools{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
   .qtool{
     padding:7px 14px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;
@@ -2093,6 +2106,29 @@
   .qtool, .tplbtn, .diff-fix, .cfbtn, .dd-btn, .tab).press-hold{
     filter: brightness(.88);
   }
+
+  /* ============ 窄屏：合计行「全科优惠后最低」输入框被裁 ============
+     td.qt-off 仅 74px 宽且 overflow:hidden，而输入框 min-width:74px 会溢出被裁，
+     导致只露出中间一窄条、点不中。收紧内边距并允许收缩，标签改为独占一行。 */
+  @media(max-width:560px){
+    .qtable tfoot td.qt-off,
+    [data-theme="minimal"] .qtable tfoot td.qt-off,
+    [data-theme="cyberpunk"] .qtable tfoot td.qt-off{
+      padding:6px 4px;
+    }
+    .qtable tfoot td.qt-off .qlab,
+    [data-theme="minimal"] .qtable tfoot td.qt-off .qlab,
+    [data-theme="cyberpunk"] .qtable tfoot td.qt-off .qlab{
+      display:block;margin:0 0 4px;font-size:11px;line-height:1.35;
+      white-space:normal;   /* .qtable td 默认 nowrap，会让标签被裁而不换行 */
+    }
+    .qtable tfoot td .qcell.qsum,
+    [data-theme="minimal"] .qtable tfoot td .qcell.qsum,
+    [data-theme="cyberpunk"] .qtable tfoot td .qcell.qsum{
+      min-width:0;max-width:100%;padding:0 6px;
+    }
+    .qbest-auto{margin:4px 0 0;display:block}
+  }
 </style>
 </head><body><svg class="lg-svg" aria-hidden="true" focusable="false">
   <filter id="lgLens" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
@@ -2257,7 +2293,7 @@
             <td class="qt-drag"></td>
             <td class="qt-name">总价格</td>
             <td class="qt-price"><span class="qcell qsum qauto" id="quoteTotal" data-total title="由「课程原价」列自动求和">31333</span></td>
-            <td class="qt-off"><span class="qlab">全科优惠后最低</span><span class="qcell qsum" contenteditable="true" id="quoteBest" data-best>16255</span></td>
+            <td class="qt-off"><span class="qlab">全科优惠后最低</span><span class="qcell qsum" contenteditable="true" id="quoteBest" data-best>16255</span><button type="button" class="qbest-auto" id="quoteBestAuto" hidden>恢复自动</button></td>
             <td class="qt-op"></td>
           </tr>
         </tfoot>
@@ -2850,7 +2886,18 @@
     var tEl = $('#quoteTotal'), bEl = $('#quoteBest');
     var active = document.activeElement;
     if(tEl && tEl !== active) tEl.textContent = fmtPlain(quoteTotal());
-    if(bEl && bEl !== active && quoteManual.best == null) bEl.textContent = fmtPlain(quoteBestValue());
+    // 始终同步显示与取值（原先在 manual != null 时跳过，会造成显示与取值不一致）
+    if(bEl && bEl !== active) bEl.textContent = fmtPlain(quoteBestValue());
+    // 自定义态可见：虚线描边 + 「恢复自动」按钮
+    var isManual = quoteManual.best != null;
+    if(bEl){
+      bEl.classList.toggle('is-manual', isManual);
+      bEl.title = isManual
+        ? '已手动填写，不再跟随上方「优惠后总价」。点右侧「恢复自动」可退回。'
+        : '自动跟随上方「优惠后总价」。点击可直接改成自定义金额。';
+    }
+    var aBtn = $('#quoteBestAuto');
+    if(aBtn) aBtn.hidden = !isManual;
     var note = $('#quoteNote');
     if(note) note.textContent = fmtPlain(quoteBestValue());
     var fs2 = $('#quoteFoldSum');
@@ -2881,15 +2928,36 @@
       });
     }
     if(bEl){
+      // 空串 / 非法内容 → null（回到自动跟随），而不是 0
+      function normBest(){
+        return bEl.textContent.replace(/\u00a0/g,' ').trim();
+      }
+      function parseBest(){
+        var s = normBest();
+        if(s === '') return null;
+        var n = parseFloat(s.replace(/[^\d.\-]/g,''));
+        return isFinite(n) ? n : null;
+      }
+      var snap = null;   // focus 时的文本快照，用来判断用户是否真的改过
+      bEl.addEventListener('focus', function(){ snap = normBest(); });
       bEl.addEventListener('input', function(){
-        quoteManual.best = parseNum(bEl);
-        paintQuoteTotals();
+        quoteManual.best = parseBest();
+        updateQuoteTotals();
       });
       bEl.addEventListener('blur', function(){
-        quoteManual.best = parseNum(bEl);
-        bEl.textContent = fmtPlain(quoteManual.best);
-        paintQuoteTotals();
+        // 内容没变（只是点进点出）→ 不碰 manual，保持原有自动/自定义状态
+        if(normBest() === snap){ updateQuoteTotals(); return; }
+        quoteManual.best = parseBest();
+        updateQuoteTotals();
       });
+      var aBtn = $('#quoteBestAuto');
+      if(aBtn){
+        aBtn.addEventListener('click', function(){
+          quoteManual.best = null;
+          updateQuoteTotals();
+          if(typeof scToast === 'function') scToast('已恢复自动跟随上方优惠后总价');
+        });
+      }
     }
   }
 
