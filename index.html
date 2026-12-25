@@ -17,13 +17,7 @@
      4. 圆角收紧、切角硬朗，配合等宽字体与 CRT 扫描线
      ============================================================ */
   :root{
-    /* ============ 赛博朋克 · Cyberpunk ============
-       1. 近黑底 + 网格线，营造虚拟空间
-       2. 霓虹青 #00F0FF 与霓虹洋红 #FF2E97 双主色
-       3. 发光靠外溢光晕（box-shadow / text-shadow），而非柔光阴影
-       4. 圆角收紧、切角硬朗，配合等宽字体与 CRT 扫描线
-       ============================================ */
-    --base:#06050D;        /* 近黑底 */
+        --base:#06050D;        /* 近黑底 */
     --surf:#0C0A18;        /* 面板 */
     --surf-hi:#FFFFFF;
     --surf-lo:#000000;
@@ -205,7 +199,24 @@
   html.theme-switching *::after{transition:none !important;animation:none !important}
 
   /* ============ 布局 ============ */
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  .layout{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:20px;align-items:start}
+  /* 右栏：报价单 + 计算过程 纵向排布 */
+  .quotecol{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .quotecol .quote{margin-top:0;flex:none}
+  .quotecol .calcbox{flex:none}
+  /* 左栏：添加科目按钮排 */
+  .addrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .addrow .sbtn{flex:1 1 120px;justify-content:center}
+  .sub-empty{font-size:12px;color:var(--ink-3);line-height:1.7;padding:10px 2px 2px;
+    border-top:1px dashed var(--line);margin-top:6px}
+  #subCard .vip-toggle{margin:2px 0 6px}
+  #subCard .vip-hint{margin-bottom:10px}
+  /* 左栏紧凑：自命题的课时数+单价同行放下（430px 卡片内） */
+  #subCard .frow.sub{flex-basis:100%}
+  #subCard .frow.sub .field.wfix{flex:0 0 150px}
+  #subCard .frow.sub .field.wunit{flex:1 1 100px}
+  #subCard .frow.sub .ctl.ro.num{font-size:12px;padding-left:8px}
+  #proList:empty + .sub-empty{border-top:none;margin-top:0;padding-top:6px}
   @media(max-width:980px){ .layout{grid-template-columns:1fr} }
 
   /* 凸起面板 */
@@ -1112,6 +1123,7 @@
 
   /* ---- 报价单 ---- */
   .quote{margin-top:18px}
+  .quotecol .quote{margin-top:0}
   .quote-head{
     display:flex;align-items:center;justify-content:space-between;gap:16px;
     padding:0 4px 18px;
@@ -1150,12 +1162,18 @@
   .qtable th.qt-price{background:#9E9E9E}
   .qtable th.qt-off{background:#E8352F}
   .qtable th.qt-op{background:#7C7C7C;width:44px}
+  /* 列宽显式分配：优惠价列要装下「标签+数值+恢复自动」，其余让给课程名称 */
+  .qtable th.qt-price{width:96px}
+  .qtable th.qt-off{width:248px}
   .qtable td{
     height:34px;padding:0 10px;font-size:12.5px;color:var(--ink-2);text-align:center;
     border-bottom:1px solid #ECECEC;border-right:1px solid #ECECEC;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
   .qtable td.qt-name{font-weight:700;color:var(--ink);text-align:center;padding-left:14px}
+  /* 课程名允许换行，长课名完整展示而不是省略号 */
+  .qtable td.qt-name .qcell{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+  .qtable td.qt-name{height:auto;vertical-align:middle}
   .qtable td.qt-price{color:var(--ink-3)}
   .qtable td.qt-off{color:#E8352F;font-weight:700}
   .qtable td.qt-op{border-right:none;padding:0}
@@ -1517,202 +1535,6 @@
   }
   .qtable tr.qrow.qlanded{animation:qflash .5s var(--ease)}
 
-
-
-  /* ============================================================
-     默认主题：简约现代 · Minimal Modern
-     —— cyberpunk 主题结构层（可在右上角切换）
-     —— 变量已在 :root 定义，这里处理网格底、霓虹发光与切角
-     ============================================================ */
-  [data-theme="cyberpunk"] body{background:var(--base);position:relative}
-  /* 网格底 + 双色霓虹辉光 */
-  [data-theme="cyberpunk"] body::before{
-    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-    background:
-      repeating-linear-gradient(0deg,rgba(0,240,255,.05) 0 1px,transparent 1px 48px),
-      repeating-linear-gradient(90deg,rgba(0,240,255,.05) 0 1px,transparent 1px 48px),
-      radial-gradient(880px 420px at 50% -6%,rgba(255,46,151,.16),transparent 62%),
-      radial-gradient(680px 380px at 10% 10%,rgba(0,240,255,.13),transparent 60%);
-    -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.95),rgba(0,0,0,.3));
-    mask-image:linear-gradient(180deg,rgba(0,0,0,.95),rgba(0,0,0,.3));
-  }
-  [data-theme="cyberpunk"] .topbar{
-    background:var(--topbar-face);border-bottom:1px solid rgba(0,240,255,.22);
-    box-shadow:var(--topbar-sh);
-  }
-  [data-theme="cyberpunk"] .mark{
-    background:var(--mark-face);box-shadow:var(--mark-sh);color:var(--mark-ink);border-radius:8px;
-  }
-  /* 面板：深底 + 霓虹描边 + 右上角切角标记 */
-  [data-theme="cyberpunk"] .card{
-    background:var(--surf);border-radius:12px;
-    border:1px solid var(--edge-2);box-shadow:var(--raise);
-  }
-  [data-theme="cyberpunk"] .card:hover{box-shadow:var(--raise-lg)}
-  [data-theme="cyberpunk"] .card::after{
-    content:"";position:absolute;top:-1px;right:-1px;width:22px;height:22px;pointer-events:none;
-    border-top:2px solid var(--accent);border-right:2px solid var(--accent);
-    border-radius:0 12px 0 0;opacity:.9;
-  }
-  [data-theme="cyberpunk"] .card h2{
-    color:#D9F4FF;text-shadow:0 0 14px rgba(0,240,255,.35);
-  }
-  [data-theme="cyberpunk"] .card h2 .dot{
-    background:var(--accent-2);box-shadow:0 0 10px rgba(255,46,151,.7);border-radius:50%;
-  }
-  [data-theme="cyberpunk"] .chip{
-    background:rgba(0,240,255,.08);color:var(--accent);
-    border:1px solid rgba(0,240,255,.3);box-shadow:0 0 10px rgba(0,240,255,.14);
-  }
-  [data-theme="cyberpunk"] .chip.grey{
-    background:rgba(255,46,151,.08);color:#FF8AC2;border-color:rgba(255,46,151,.3);
-  }
-  [data-theme="cyberpunk"] .silk{
-    background:transparent;color:var(--accent);
-    border:1px solid rgba(0,240,255,.28);box-shadow:0 0 10px rgba(0,240,255,.12);
-    border-radius:6px;font-family:"SF Mono",Consolas,Menlo,monospace;
-  }
-  [data-theme="cyberpunk"] .pagehead h1{
-    background:linear-gradient(96deg,#00F0FF 5%,#7A5CFF 52%,#FF2E97 96%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    text-shadow:none;
-  }
-
-  /* 输入类：深底内凹，聚焦时霓虹描边 */
-  [data-theme="cyberpunk"] .ctl,
-  [data-theme="cyberpunk"] .dd-btn{
-    border:1px solid var(--edge);background:var(--field-face);box-shadow:var(--sink);color:var(--ink);
-  }
-  [data-theme="cyberpunk"] input.ctl:hover,
-  [data-theme="cyberpunk"] .dd-btn:hover{border-color:var(--edge-hi)}
-  [data-theme="cyberpunk"] input.ctl:focus{
-    border-color:var(--accent);background:var(--field-focus);
-    box-shadow:var(--sink-sm),0 0 16px rgba(0,240,255,.32);
-  }
-  [data-theme="cyberpunk"] .dd.open .dd-btn{box-shadow:var(--press)}
-  [data-theme="cyberpunk"] .ctl.ro{background:var(--field-face);box-shadow:var(--sink-sm);color:var(--ink-2)}
-  [data-theme="cyberpunk"] input.ctl::placeholder{color:#4E648C}
-
-  /* 下拉菜单 */
-  [data-theme="cyberpunk"] .dd-menu{
-    background:#0C0A1E;border:1px solid rgba(0,240,255,.34);border-radius:10px;
-    box-shadow:0 0 0 1px rgba(0,240,255,.14), 0 14px 34px rgba(0,240,255,.2);
-  }
-  [data-theme="cyberpunk"] .dd-opt{color:var(--ink)}
-  [data-theme="cyberpunk"] .dd-opt:hover{background:rgba(0,240,255,.1);color:var(--accent)}
-  [data-theme="cyberpunk"] .dd-opt.sel{background:rgba(255,46,151,.14);color:#FF8AC2}
-
-  /* 步进器与内部方块 */
-  [data-theme="cyberpunk"] .stepper{
-    background:var(--field-face);box-shadow:var(--sink-sm);border-radius:8px;
-    border:1px solid var(--edge);
-  }
-  [data-theme="cyberpunk"] .stepper button{
-    background:#161234;box-shadow:0 0 0 1px rgba(0,240,255,.22);border-radius:6px;color:var(--accent);
-  }
-  [data-theme="cyberpunk"] .stepper button:hover{box-shadow:0 0 14px rgba(0,240,255,.4);color:#fff}
-  [data-theme="cyberpunk"] .stepper button:active{
-    box-shadow:inset 0 0 12px rgba(0,240,255,.3);background:#0E0B22;
-  }
-  [data-theme="cyberpunk"] .prow{
-    background:#0A0818;border:1px solid var(--edge);border-radius:10px;
-  }
-  [data-theme="cyberpunk"] .prow-head .no{
-    background:#161234;box-shadow:0 0 0 1px rgba(0,240,255,.3);color:var(--accent);border-radius:5px;
-  }
-  [data-theme="cyberpunk"] .prow.has-open{
-    box-shadow:var(--sink),0 0 0 1px rgba(0,240,255,.55), 0 0 18px rgba(0,240,255,.25);
-  }
-
-  /* 按钮：霓虹描边 + 悬停发光 */
-  [data-theme="cyberpunk"] .del{
-    background:#161234;box-shadow:0 0 0 1px rgba(0,240,255,.22);border-radius:6px;color:var(--ink-2);
-  }
-  [data-theme="cyberpunk"] .del:hover{color:var(--accent);box-shadow:0 0 14px rgba(0,240,255,.4)}
-  [data-theme="cyberpunk"] .del:active{box-shadow:inset 0 0 12px rgba(0,240,255,.3);background:#0E0B22}
-  [data-theme="cyberpunk"] .addbtn{
-    border:1px dashed rgba(0,240,255,.4);background:rgba(0,240,255,.04);color:var(--accent);
-    border-radius:8px;box-shadow:0 0 10px rgba(0,240,255,.1);
-  }
-  [data-theme="cyberpunk"] .addbtn:hover{background:rgba(0,240,255,.09);box-shadow:0 0 18px rgba(0,240,255,.25)}
-  [data-theme="cyberpunk"] .addbtn:active{box-shadow:inset 0 0 14px rgba(0,240,255,.26)}
-  [data-theme="cyberpunk"] .sbtn,
-  [data-theme="cyberpunk"] .copybtn,
-  [data-theme="cyberpunk"] .theme-btn,
-  [data-theme="cyberpunk"] .sc-chip,
-  [data-theme="cyberpunk"] .sc-lock{
-    background:#12102A;border:1px solid var(--edge-2);color:var(--btn-ink);
-    box-shadow:0 0 0 1px rgba(0,240,255,.16);
-  }
-  [data-theme="cyberpunk"] .sbtn:hover,
-  [data-theme="cyberpunk"] .copybtn:hover,
-  [data-theme="cyberpunk"] .theme-btn:hover,
-  [data-theme="cyberpunk"] .sc-chip:hover{
-    color:var(--accent);border-color:var(--accent);box-shadow:0 0 16px rgba(0,240,255,.34);
-  }
-  [data-theme="cyberpunk"] .sbtn:active,
-  [data-theme="cyberpunk"] .copybtn:active,
-  [data-theme="cyberpunk"] .theme-btn:active,
-  [data-theme="cyberpunk"] .sc-chip:active,
-  [data-theme="cyberpunk"] .sc-lock:active{
-    box-shadow:inset 0 0 14px rgba(0,240,255,.3);background:#0C0A20;
-  }
-  [data-theme="cyberpunk"] .sbtn.primary,
-  [data-theme="cyberpunk"] .sc-chip.active{
-    background:var(--primary-face);color:var(--primary-ink);border-color:transparent;
-    box-shadow:0 0 20px rgba(0,240,255,.45);
-  }
-
-  /* 标签切换：霓虹滑块 */
-  [data-theme="cyberpunk"] .tabs{background:var(--tab-track);box-shadow:var(--sink-sm);border-radius:9px}
-  [data-theme="cyberpunk"] .tabs .knob{
-    background:var(--tab-knob);box-shadow:var(--tab-knob-sh);border-radius:6px;
-  }
-  [data-theme="cyberpunk"] .tab{color:var(--ink-3)}
-  [data-theme="cyberpunk"] .tab:hover{color:var(--ink)}
-  [data-theme="cyberpunk"] .tab.active{color:var(--accent);text-shadow:0 0 12px rgba(0,240,255,.6)}
-
-  /* CRT 显示屏：扫描线 + 辉光数字 */
-  [data-theme="cyberpunk"] .screen{
-    background:var(--screen-face);border-radius:8px;
-    border:1px solid rgba(0,240,255,.28);box-shadow:var(--screen-sh);
-  }
-  [data-theme="cyberpunk"] .screen .big{
-    color:var(--accent);text-shadow:0 0 20px var(--screen-glow);
-    font-family:"SF Mono",Consolas,Menlo,monospace;
-  }
-  [data-theme="cyberpunk"] .screen .rate{
-    background:var(--screen-rate-bg);border:1px solid var(--screen-rate-bd);color:var(--screen-rate-fg);
-  }
-  [data-theme="cyberpunk"] .screen .rate b{color:#FF8AC2}
-  [data-theme="cyberpunk"] .screen .grid3 div{
-    background:var(--card-3d-bg);border:1px solid var(--card-3d-bd);border-radius:6px;
-  }
-  [data-theme="cyberpunk"] .screen .grid3 .v{color:var(--screen-v)}
-  [data-theme="cyberpunk"] .result{
-    background:var(--panel-face);border-radius:12px;
-    border:1px solid var(--edge-2);box-shadow:var(--raise-lg);
-  }
-  [data-theme="cyberpunk"] .calcbox{
-    background:var(--calc-face);border-radius:8px;
-    border:1px solid var(--edge);box-shadow:var(--sink-sm);
-  }
-  [data-theme="cyberpunk"] .calc-line{color:var(--ink-3)}
-
-  /* 状态色 */
-  [data-theme="cyberpunk"] .sc-diff.over{
-    background:var(--diff-over-bg);border-color:var(--diff-over-bd);color:var(--diff-over-ink);
-  }
-  [data-theme="cyberpunk"] .wave{
-    background:radial-gradient(circle at 50% 50%,rgba(0,240,255,.34) 0%,rgba(0,240,255,.16) 60%,transparent 78%);
-  }
-  [data-theme="cyberpunk"] .sc-toast{
-    background:var(--toast-bg);border:1px solid rgba(0,240,255,.4);
-    box-shadow:0 0 0 1px rgba(0,240,255,.14), 0 12px 34px rgba(0,240,255,.2);
-  }
-  [data-theme="cyberpunk"] footer{color:#7B94C4}
-  [data-theme="cyberpunk"] .sc-lock{color:#8FA8D4}
-
   /* ============================================================
      报价单固定为「简约现代」风格
      —— 报价单是对外文档，无论整体主题如何变化都保持白底细描边
@@ -1915,9 +1737,8 @@
 
   /* ============ 窄屏：顶栏换行 + 控件收敛 ============ */
   @media(max-width:620px){
-    .topbar-in,
-    [data-theme="minimal"] .topbar-in,
-    [data-theme="cyberpunk"] .topbar-in{
+  .topbar-in,
+  [data-theme="minimal"] .topbar-in {
       height:auto;min-height:60px;flex-wrap:wrap;padding:9px 0;gap:8px;align-content:center
     }
     .topbar-right{flex:1 1 100%;justify-content:space-between;gap:8px;min-width:0}
@@ -1938,22 +1759,8 @@
     .pagehead h1{font-size:21px}
     .quote-note{padding-right:0}
   }
-
-  /* ============================================================
-     统一按键动效
-     hover = 浮起 + 描边加深 + 柔和光晕
-     active = 瞬时下沉（硬切，无缓动）
-     松手 = 弹性回弹
-     ============================================================ */
-  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button,
-  .cfbtn, .cffoot .tplbtn, .dd-btn, .qdel, .tab, .vip-toggle),
-  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button,
-  .cfbtn, .cffoot .tplbtn, .dd-btn, .qdel, .tab, .vip-toggle),
-  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button,
-  .cfbtn, .cffoot .tplbtn, .dd-btn, .qdel, .tab, .vip-toggle){
+  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn, .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .cffoot .tplbtn, .dd-btn, .qdel, .tab, .vip-toggle),
+  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn, .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .cffoot .tplbtn, .dd-btn, .qdel, .tab, .vip-toggle) {
     transition:
       transform var(--mo-dur-hover) var(--ease),
       box-shadow var(--mo-dur-hover) var(--ease),
@@ -1962,33 +1769,21 @@
       color var(--mo-dur-hover) var(--ease);
     will-change: transform;
   }
-  /* hover：浮起 + 描边加深 + 光晕 */
-  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):hover,
-  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):hover,
-  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):hover{
+  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn, .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):hover,
+  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn, .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):hover {
     transform: translateY(var(--mo-hover-y));
     box-shadow: var(--mo-hover-glow);
   }
-  /* active：瞬时下沉，硬切无缓动 */
-  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle):active,
-  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle):active,
-  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle):active{
+  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn, .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle):active,
+  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn, .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle):active {
     transform: translateY(var(--mo-press-y)) scale(var(--mo-press-scale));
     box-shadow: var(--mo-press-glow);
     border-color: var(--mo-press-line);
     transition-duration: var(--mo-dur-press);
     transition-timing-function: linear;
   }
-  /* 主按钮是实心色块：用同色系外发光表达浮起，避免通用光晕在色块边缘形成灰白描边 */
   :is(.sbtn.primary, .sc-chip.active):hover,
-  [data-theme="minimal"] :is(.sbtn.primary, .sc-chip.active):hover,
-  [data-theme="cyberpunk"] :is(.sbtn.primary, .sc-chip.active):hover{
+  [data-theme="minimal"] :is(.sbtn.primary, .sc-chip.active):hover {
     box-shadow: var(--mo-primary-glow);
     border-color: transparent;
   }
@@ -1998,23 +1793,12 @@
   .qtool, .tplbtn, .diff-fix, .cfbtn, .dd-btn, .tab):active{
     filter: brightness(.94);
   }
-  /* 主按钮按下：实心块不描边，靠下沉 + 缩放 + 压暗表达 */
   :is(.sbtn.primary, .sc-chip.active):active,
-  [data-theme="minimal"] :is(.sbtn.primary, .sc-chip.active):active,
-  [data-theme="cyberpunk"] :is(.sbtn.primary, .sc-chip.active):active{
+  [data-theme="minimal"] :is(.sbtn.primary, .sc-chip.active):active {
     border-color: transparent;
   }
-  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .diff-fix, .cfbtn, .dd-btn, .tab):active{
-    filter: brightness(.88);
-  }
-  /* 松手回弹 */
-  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):not(:active):not(:focus-visible),
-  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):not(:active):not(:focus-visible),
-  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):not(:active):not(:focus-visible){
+  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn, .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):not(:active):not(:focus-visible),
+  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn, .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab):not(:active):not(:focus-visible) {
     transition:
       transform var(--mo-dur-release) var(--spring),
       box-shadow var(--mo-dur-release) var(--ease),
@@ -2032,16 +1816,14 @@
       color var(--mo-dur-hover) var(--ease);
   }
   :is(.qadd):hover,
-  [data-theme="minimal"] .qadd:hover,
-  [data-theme="cyberpunk"] .qadd:hover{
+  [data-theme="minimal"] .qadd:hover {
     transform: translateY(var(--mo-hover-y));
     border-color: var(--edge-hi);
     background: var(--accent-soft);
     box-shadow: 0 4px 12px rgba(20,20,22,.06);
   }
   :is(.qadd):active,
-  [data-theme="minimal"] .qadd:active,
-  [data-theme="cyberpunk"] .qadd:active{
+  [data-theme="minimal"] .qadd:active {
     transform: translateY(var(--mo-press-y)) scale(var(--mo-press-scale));
     box-shadow: var(--mo-press-glow);
     transition-duration: var(--mo-dur-press);
@@ -2080,19 +1862,8 @@
     outline: none;
   }
   .ctl:focus:not(:focus-visible){ box-shadow: none; transform: none; }
-
-  /* ============================================================
-     按下残留态（press-hold）
-     真实点击的 :active 只有 ~80ms，人眼抓不到。
-     JS 在 pointerup 时给元素加 .press-hold，持续 ~140ms 后移除，
-     期间维持压下视觉 —— 形成「按下去 → 短暂保持 → 弹回」的完整闭环。
-     ============================================================ */
-  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle).press-hold,
-  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle).press-hold,
-  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle).press-hold{
+  :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn, .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle).press-hold,
+  [data-theme="minimal"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn, .qtool, .tplbtn, .qadd, .diff-fix, .stepper button, .cfbtn, .dd-btn, .tab, .vip-toggle).press-hold {
     transform: translateY(var(--mo-press-y)) scale(var(--mo-press-scale));
     box-shadow: var(--mo-press-glow);
     transition-duration: var(--mo-dur-press);
@@ -2102,32 +1873,35 @@
   .qtool, .tplbtn, .diff-fix, .cfbtn, .dd-btn, .tab).press-hold{
     filter: brightness(.94);
   }
-  [data-theme="cyberpunk"] :is(.sbtn, .copybtn, .theme-btn, .sc-chip, .sc-lock, .del, .addbtn,
-  .qtool, .tplbtn, .diff-fix, .cfbtn, .dd-btn, .tab).press-hold{
-    filter: brightness(.88);
-  }
 
   /* ============ 窄屏：合计行「全科优惠后最低」输入框被裁 ============
      td.qt-off 仅 74px 宽且 overflow:hidden，而输入框 min-width:74px 会溢出被裁，
      导致只露出中间一窄条、点不中。收紧内边距并允许收缩，标签改为独占一行。 */
   @media(max-width:560px){
-    .qtable tfoot td.qt-off,
-    [data-theme="minimal"] .qtable tfoot td.qt-off,
-    [data-theme="cyberpunk"] .qtable tfoot td.qt-off{
+  .qtable tfoot td.qt-off,
+  [data-theme="minimal"] .qtable tfoot td.qt-off {
       padding:6px 4px;
     }
-    .qtable tfoot td.qt-off .qlab,
-    [data-theme="minimal"] .qtable tfoot td.qt-off .qlab,
-    [data-theme="cyberpunk"] .qtable tfoot td.qt-off .qlab{
+  .qtable tfoot td.qt-off .qlab,
+  [data-theme="minimal"] .qtable tfoot td.qt-off .qlab {
       display:block;margin:0 0 4px;font-size:11px;line-height:1.35;
       white-space:normal;   /* .qtable td 默认 nowrap，会让标签被裁而不换行 */
     }
-    .qtable tfoot td .qcell.qsum,
-    [data-theme="minimal"] .qtable tfoot td .qcell.qsum,
-    [data-theme="cyberpunk"] .qtable tfoot td .qcell.qsum{
+  .qtable tfoot td .qcell.qsum,
+  [data-theme="minimal"] .qtable tfoot td .qcell.qsum {
       min-width:0;max-width:100%;padding:0 6px;
     }
     .qbest-auto{margin:4px 0 0;display:block}
+    /* 新列宽在窄屏收缩：否则表格最小宽度 422px 会横向溢出 */
+    .qtable th.qt-price{width:56px}
+    .qtable th.qt-off{width:112px}
+    .qtable th.qt-op{width:26px}
+    .qtable th.qt-drag{width:16px}
+    /* 报价单头部：窄屏允许换行，标题独占一行，避免被挤成竖排 */
+    .quote-head{flex-wrap:wrap;gap:4px}
+    .quote-head .qh-c{flex:1 1 100%;min-width:0;order:3}
+    .quote-head .qh-l{flex:none}
+    .qh-brand{height:24px}
   }
 </style>
 </head><body><svg class="lg-svg" aria-hidden="true" focusable="false">
@@ -2158,14 +1932,6 @@
         <button class="tab" data-tab="t2">表格求和</button>
         <button class="tab" data-tab="t3">分数拆解</button>
       </div>
-      <div class="theme-pick" id="themePick">
-        <button class="theme-btn" id="themeBtn" type="button" title="切换主题" aria-haspopup="listbox" aria-expanded="false">
-          <span class="theme-ico" id="themeIco"></span>
-          <span class="theme-txt" id="themeTxt">触觉</span>
-          <svg class="theme-caret" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <div class="theme-menu" id="themeMenu" role="listbox" aria-label="主题"></div>
-      </div>
     </div>
   </div>
 </div>
@@ -2176,88 +1942,40 @@
     <div class="pagehead">
       <div>
         <h1>课程报价</h1>
-        <p>按科目数与目标院校层次自动计算优惠价，并给出完整计算过程。</p>
+        <p>左侧添加科目，右侧自动生成报价单并给出完整计算过程。</p>
       </div>
       <div class="silk">QUOTATION DESK</div>
     </div>
 
     <div class="layout">
-      <!-- 左：操作台 -->
-      <div>
-        <div class="card">
-          <h2><span class="dot"></span>公共课<span class="chip" id="pubChip">3科及以上 · 75折</span></h2>
-          <p class="desc">公共课一科原价 <b>¥6980</b>。科目数与统考专业课合并计算折扣档位（1科85折 / 2科8折 / 3科及以上75折）。</p>
-          <div class="frow" style="margin-bottom:0">
-            <div class="field wfix">
-              <label class="fl">公共课科目数</label>
-              <div class="stepper">
-                <button type="button" data-step="-1" aria-label="减少">−</button>
-                <input type="number" id="pubCount" value="2" min="0" max="20" inputmode="numeric">
-                <button type="button" data-step="1" aria-label="增加">+</button>
-              </div>
-            </div>
-            <div class="field">
-              <label class="fl">公共课小计</label>
-              <div class="ctl ro num" id="pubSub">¥13,960</div>
-            </div>
-            <div class="field wfix">
-              <label class="fl">学员身份</label>
-              <label class="vip-toggle" id="vipBox">
-                <input type="checkbox" id="vipChk">
-                <span class="vip-box">
-                  <svg class="vip-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
-                </span>
-                <span class="vip-label">老学员</span>
-              </label>
-            </div>
-          </div>
-          <div class="vip-hint" id="vipHint">
-            老学员：公共课与统考专业课<b>统一 7 折</b>（一科及以上同享），<b>¥200 优惠券不可用</b>；自命题专业课仍按原课时规则计算。
-          </div>
+      <!-- 左：添加科目 -->
+      <div class="card" id="subCard">
+        <h2><span class="dot"></span>添加科目<span class="chip" id="subChip">未计折扣</span></h2>
+        <div class="addrow">
+          <button class="sbtn primary" id="addPub" type="button">＋ 公共课</button>
+          <button class="sbtn" id="addUni" type="button">＋ 统考专业课</button>
+          <button class="sbtn" id="addSelf" type="button">＋ 自命题专业课</button>
         </div>
-
-        <div class="card">
-          <h2><span class="dot"></span>专业课<span class="chip grey">先确定考试类型</span></h2>
-          <p class="desc">
-            每门专业课先确定是 <b>统考</b>（原价 ¥7980，走科数折扣与 −200）还是 <b>自命题</b>（按目标院校层次的课时单价计费，独立折扣、不计入科数）。
-          </p>
-          <div id="proList"><div class="prow" data-id="1"><div class="prow-head"><div class="ttl"><span class="no">1</span>专业课</div><button class="del" type="button" data-del="1">删除</button></div><div class="frow"><div class="field w2"><label class="fl">科目名称（选填）</label><input class="ctl" type="text" data-f="name" value="" placeholder="如 专业课A / 333"></div><div class="field w3"><label class="fl">考试类型</label><div class="dd" data-dd-field="type" data-dd-value="unified"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="t"><b>统考</b><small>¥7980/科 · 走科数折扣</small></span></button><div class="dd-menu" role="listbox"><div class="dd-opt sel" data-dd-field="type" data-dd-value="unified" role="option" aria-selected="true"><span>统考</span><small>¥7980/科 · 走科数折扣</small></div><div class="dd-opt" data-dd-field="type" data-dd-value="self" role="option" aria-selected="false"><span>自命题</span><small>按课时计费</small></div></div></div></div><div class="field wfix"><label class="fl">科目数</label><div class="stepper"><button type="button" data-step="-1">−</button><input type="number" data-f="count" value="1" min="1" max="20" inputmode="numeric"><button type="button" data-step="1">+</button></div></div></div><div class="row-foot"><span>本项小计</span><span><b class="num" data-sub="">¥7,980</b><span class="tag" data-subtag="">计入科数</span></span></div></div></div>
-          <button class="addbtn" id="addPro">＋ 添加一门专业课</button>
-          <div class="note">
-            边界口径：自命题课时数 <b>1–19</b> 不打折；<b>20–39</b> 课时 C9 92折 / 其他 9折；<b>40 课时及以上</b> C9 9折 / 其他 85折。
-          </div>
+        <label class="vip-toggle" id="vipBox">
+          <input type="checkbox" id="vipChk">
+          <span class="vip-box">
+            <svg class="vip-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
+          </span>
+          <span class="vip-label">老学员</span>
+        </label>
+        <div class="vip-hint" id="vipHint">
+          老学员：公共课与统考专业课<b>统一 7 折</b>（一科及以上同享），<b>¥200 优惠券不可用</b>；自命题专业课仍按原课时规则计算。
         </div>
+        <div id="proList"></div>
+        <div class="sub-empty" id="subEmpty">还没有科目。点击上方按钮添加：公共课与统考专业课合并计算折扣档位（1科85折 / 2科8折 / 3科及以上75折），自命题按课时计费、不计入科数。</div>
+        <div class="note">自命题课时口径：1–19 不打折；20–39 C9 92折 / 其他 9折；40+ C9 9折 / 其他 85折。左侧添加的科目会自动同步到右侧报价单。</div>
       </div>
 
-      <!-- 右：读数仪表 -->
-      <div class="result">
-        <div class="silk">TOTAL / 优惠后总价</div>
-        <div class="screen">
-          <div class="lab">AMOUNT DUE</div>
-          <div class="big num settle" id="totalWrap"><small>¥</small><span id="total" data-v="16255">16,255</span></div>
-          <div class="rate" id="rateLab">折扣档位 <b>3科及以上 · 75折</b></div>
-          <div class="rate-note" id="rateNote">公共课 2 科 + 统考专业课 1 科</div>
-          <div class="tier-hint" id="tierHint"></div>
-          <div class="grid3">
-            <div><div class="k">原价合计</div><div class="v num" id="origin">¥21,940</div></div>
-            <div><div class="k">优惠金额</div><div class="v num" id="save">¥5,685</div></div>
-            <div><div class="k">总科目数</div><div class="v num" id="subjCount">3 科</div></div>
-          </div>
-        </div>
-        <div class="calcbox">
-          <div class="calc-head">
-            <div class="ct">计算过程</div>
-            <button class="copybtn" id="copyCalc" data-payload="(6980 × 2 + 7980) × 0.75 − 200 = 16255">复制</button>
-          </div>
-          <div class="calc-line" id="calcLines">· 公共课 6980 × 2 = 13,960<br>· 统考专业课 7980 × 1 = 7,980<br>· 折扣 3科及以上 · 75折，优惠后减 200<br>· (6980 × 2 + 7980) × 0.75 − 200 = 16,255</div>
-          <div class="calc-sum num" id="calcSum">合计：(6980 × 2 + 7980) × 0.75 − 200 = 16255</div>
-        </div>
-      </div>
-    </div>
-
+      <!-- 右：报价单 + 计算过程 -->
+      <div class="quotecol">
     <!-- 报价单 -->
     <div class="card quote" id="quoteCard">
-      <button class="quote-fold" id="quoteFold" type="button" aria-expanded="false" aria-controls="quoteBody">
+      <button class="quote-fold" id="quoteFold" type="button" aria-expanded="true" aria-controls="quoteBody">
         <span class="qf-ico" aria-hidden="true">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 5l5 5-5 5"/></svg>
         </span>
@@ -2266,7 +1984,7 @@
         <span class="qf-tip">点击展开</span>
       </button>
 
-      <div class="quote-body" id="quotePanel" hidden>
+      <div class="quote-body" id="quotePanel">
       <div class="quote-head">
         <div class="qh-l">MAKE LEARNING BETTER</div>
         <div class="qh-c">
@@ -2323,6 +2041,18 @@
           为前行者提供行之有效的教育服务
         </div>
       </div>
+      </div>
+    </div>
+
+        <div class="calcbox">
+          <div class="calc-head">
+            <div class="ct">计算过程</div>
+            <button class="copybtn" id="copyCalc" data-payload="(6980 × 2 + 7980) × 0.75 − 200 = 16255">复制</button>
+          </div>
+          <div class="calc-line" id="calcLines">· 公共课 6980 × 2 = 13,960<br>· 统考专业课 7980 × 1 = 7,980<br>· 折扣 3科及以上 · 75折，优惠后减 200<br>· (6980 × 2 + 7980) × 0.75 − 200 = 16,255</div>
+          <div class="calc-sum num" id="calcSum">合计：(6980 × 2 + 7980) × 0.75 − 200 = 16255</div>
+        </div>
+
       </div>
     </div>
   </section>
@@ -2464,12 +2194,36 @@
   "use strict";
 
   /* ================= 状态与常量 ================= */
+  /* 统一科目表：kind = pub(公共课) / unified(统考专业课) / self(自命题专业课)
+     每条科目带 id，报价单里带同样 sid 的行与其双向关联 */
   var state = {
-    pubCount: 2,
+    subjects: [],
     vip: false,
-    rows: [ { id:1, name:'', type:'unified', count:1, tier:'c985', hours:30 } ],
-    seq: 2
+    seq: 1
   };
+
+  var KIND_INFO = {
+    pub:     { label:'公共课',     badge:'公共课' },
+    unified: { label:'统考专业课', badge:'统考' },
+    self:    { label:'自命题专业课', badge:'自命题' }
+  };
+  function kindOf(s){ return KIND_INFO[s.kind] ? s.kind : 'unified'; }
+  function subOrigin(s){                       // 报价单「课程原价」
+    if(s.kind === 'pub')     return PUBLIC_PRICE;
+    if(s.kind === 'unified') return MAJOR_PRICE * s.count;
+    return TIER_PRICE[s.tier] * s.hours;
+  }
+  function subDisplayName(s){
+    if(s.name) return s.name;
+    return KIND_INFO[s.kind].label + subKindSeq(s);
+  }
+  function subKindSeq(s){                      // 同类第几门
+    var seq = 0;
+    for(var i=0;i<state.subjects.length;i++){
+      if(state.subjects[i].kind === s.kind){ seq++; if(state.subjects[i] === s) return seq; }
+    }
+    return seq;
+  }
 
   var PUBLIC_PRICE = 6980;
   var MAJOR_PRICE   = 7980;
@@ -2478,10 +2232,6 @@
   var TIER_SHORT    = { c9:'C9', c985:'普通985', c211:'211及以下' };
 
   var DD_OPTS = {
-    type: {
-      unified: { label:'统考', desc:'¥7980/科 · 走科数折扣' },
-      self:    { label:'自命题', desc:'按课时计费' }
-    },
     tier: {
       c9:   { label:'C9院校', desc:'¥700/课时' },
       c985: { label:'普通985', desc:'¥400/课时' },
@@ -2584,23 +2334,25 @@
   }
 
   function compute(){
-    var pubCount = state.pubCount;
+    var pubCount = 0;
     var unifiedCount = 0, unifiedAmount = 0, unifiedTerms = [];
     var selfItems = [], selfAmount = 0, selfTerms = [];
 
-    state.rows.forEach(function(row){
-      if(row.type === 'unified'){
-        unifiedCount += row.count;
-        unifiedAmount += MAJOR_PRICE * row.count;
-        unifiedTerms.push(row.count>1 ? (MAJOR_PRICE+' × '+row.count) : (''+MAJOR_PRICE));
+    state.subjects.forEach(function(subj){
+      if(subj.kind === 'pub'){
+        pubCount++;
+      }else if(subj.kind === 'unified'){
+        unifiedCount += subj.count;
+        unifiedAmount += MAJOR_PRICE * subj.count;
+        unifiedTerms.push(subj.count>1 ? (MAJOR_PRICE+' × '+subj.count) : (''+MAJOR_PRICE));
       }else{
-        var unit = TIER_PRICE[row.tier];
-        var dr = selfRate(row.hours, row.tier);
-        selfAmount += unit * row.hours * dr.r;
-        var term = (unit+' × '+row.hours);
+        var unit = TIER_PRICE[subj.tier];
+        var dr = selfRate(subj.hours, subj.tier);
+        selfAmount += unit * subj.hours * dr.r;
+        var term = (unit+' × '+subj.hours);
         if(dr.r!==1) term += ' × '+dr.r;
         selfTerms.push(term);
-        selfItems.push({row:row, unit:unit, disc:dr, amount:unit*row.hours*dr.r});
+        selfItems.push({row:subj, unit:unit, disc:dr, amount:unit*subj.hours*dr.r});
       }
     });
 
@@ -2720,69 +2472,73 @@
     if(field === 'scTpl'){ scSelectTpl(value); return; }
     var prow = dd.closest('.prow');
     if(!prow) return;
-    var row = state.rows.filter(function(r){ return r.id===parseInt(prow.dataset.id,10); })[0];
-    if(!row) return;
-    if(field === 'type'){
-      row.type = value;
-      renderRows(); render();
-    }else if(field === 'tier'){
-      row.tier = value;
+    var subj = state.subjects.filter(function(s){ return s.id===parseInt(prow.dataset.id,10); })[0];
+    if(!subj) return;
+    if(field === 'tier' && subj.kind === 'self'){
+      subj.tier = value;
       var u = prow.querySelector('[data-unit]');
-      if(u) u.textContent = TIER_PRICE[row.tier] + ' 元 / 课时';
+      if(u) u.textContent = TIER_PRICE[subj.tier] + ' 元 / 课时';
       render();
     }
   }
 
-  /* ================= 专业课列表 ================= */
-  function rowHtml(row){
+  /* ================= 科目列表 ================= */
+  function rowHtml(subj){
     var sub = '';
-    if(row.type === 'unified'){
+    if(subj.kind === 'unified'){
       sub = '<div class="field wfix"><label class="fl">科目数</label>'+
             '<div class="stepper"><button type="button" data-step="-1">−</button>'+
-            '<input type="number" data-f="count" value="'+row.count+'" min="1" max="20" inputmode="numeric">'+
+            '<input type="number" data-f="count" value="'+subj.count+'" min="1" max="20" inputmode="numeric">'+
             '<button type="button" data-step="1">+</button></div></div>';
-    }else{
-      sub = '<div class="field w3"><label class="fl">目标院校层次</label>'+ddHtml('tier', row.tier)+'</div>'+
+    }else if(subj.kind === 'self'){
+      sub = '<div class="field w3"><label class="fl">目标院校层次</label>'+ddHtml('tier', subj.tier)+'</div>'+
             '<div class="frow sub">'+
               '<div class="field wfix"><label class="fl">课时数</label>'+
-                '<input class="ctl" type="number" data-f="hours" value="'+row.hours+'" min="1" max="400" inputmode="numeric"></div>'+
+                '<input class="ctl" type="number" data-f="hours" value="'+subj.hours+'" min="1" max="400" inputmode="numeric"></div>'+
               '<div class="field wunit"><label class="fl">该科单价（自动）</label>'+
-                '<div class="ctl ro num" data-unit>'+TIER_PRICE[row.tier]+' 元 / 课时</div></div>'+
+                '<div class="ctl ro num" data-unit>'+TIER_PRICE[subj.tier]+' 元 / 课时</div></div>'+
             '</div>';
     }
     return ''+
-    '<div class="prow" data-id="'+row.id+'">'+
+    '<div class="prow" data-id="'+subj.id+'">'+
       '<div class="prow-head">'+
-        '<div class="ttl"><span class="no">'+row.id+'</span>专业课</div>'+
-        '<button class="del" type="button" data-del="'+row.id+'">删除</button>'+
+        '<div class="ttl"><span class="no">'+subj.id+'</span>'+KIND_INFO[subj.kind].badge+'</div>'+
+        '<button class="del" type="button" data-del="'+subj.id+'">删除</button>'+
       '</div>'+
       '<div class="frow">'+
         '<div class="field w2"><label class="fl">科目名称（选填）</label>'+
-          '<input class="ctl" type="text" data-f="name" value="'+esc(row.name||'')+'" placeholder="如 专业课A / 333"></div>'+
-        '<div class="field w3"><label class="fl">考试类型</label>'+ddHtml('type', row.type)+'</div>'+
+          '<input class="ctl" type="text" data-f="name" value="'+esc(subj.name||'')+'" placeholder="如 28考研政治顶峰计划-8期"></div>'+
         sub+
       '</div>'+
       '<div class="row-foot"><span>本项小计</span><span><b class="num" data-sub>—</b><span class="tag" data-subtag></span></span></div>'+
     '</div>';
   }
 
-  function renderRows(){
-    $('#proList').innerHTML = state.rows.map(rowHtml).join('');
+  function renderSubjects(){
+    var box = $('#proList');
+    if(!box) return;
+    box.innerHTML = state.subjects.map(rowHtml).join('');
+    var empty = $('#subEmpty');
+    if(empty) empty.style.display = state.subjects.length ? 'none' : '';
     updateRowSub();
+    syncAllSubjectRows();
   }
 
   function updateRowSub(){
-    state.rows.forEach(function(row){
-      var el = $('.prow[data-id="'+row.id+'"]');
+    state.subjects.forEach(function(subj){
+      var el = $('.prow[data-id="'+subj.id+'"]');
       if(!el) return;
       var sub='—', tag='';
-      if(row.type === 'unified'){
-        sub = yuan(MAJOR_PRICE * row.count);
+      if(subj.kind === 'pub'){
+        sub = yuan(PUBLIC_PRICE);
+        tag = '计入科数';
+      }else if(subj.kind === 'unified'){
+        sub = yuan(MAJOR_PRICE * subj.count);
         tag = '计入科数';
       }else{
-        var dr = selfRate(row.hours, row.tier);
-        sub = yuan(TIER_PRICE[row.tier] * row.hours * dr.r);
-        tag = dr.label+' · '+TIER_SHORT[row.tier];
+        var dr = selfRate(subj.hours, subj.tier);
+        sub = yuan(TIER_PRICE[subj.tier] * subj.hours * dr.r);
+        tag = dr.label+' · '+TIER_SHORT[subj.tier];
       }
       var b = el.querySelector('[data-sub]'), t = el.querySelector('[data-subtag]');
       if(b) b.textContent = sub;
@@ -2791,55 +2547,34 @@
   }
 
   /* ================= 主渲染 ================= */
-  var lastTotal = null, lastRate = null;
+  var lastTotal = null;
   function render(){
     var res = compute();
-    var totalEl = $('#total');
-    if(lastTotal === null){ totalEl.textContent = fmt(res.total); totalEl.dataset.v = res.total; }
-    else { rollTo(totalEl, res.total); }
-    lastTotal = res.total;
-    settle($('#totalWrap'));
+    lastTotal = res.total;          // 报价单「全科优惠后最低」自动跟随这个值
 
-    $('#origin').textContent = yuan(res.origin);
-    $('#save').textContent = yuan(res.save);
-    $('#subjCount').textContent = res.allCount + ' 科';
-    $('#pubSub').textContent = yuan(PUBLIC_PRICE * res.pubCount);
-
-    var rateHtml = res.rateInfo && res.baseAmount>0
-      ? '折扣档位 <b>'+res.rateInfo.label+'</b>'
-      : (res.selfAmount>0 ? '仅自命题按课时计费 <b>不参与科数折扣</b>' : '折扣档位：—');
-    // 课程组合说明：按实际构成拼装，自命题必须显式列出
-    var combo = [];
-    if(res.pubCount>0)     combo.push('公共课 '+res.pubCount+' 科');
-    if(res.unifiedCount>0) combo.push('统考专业课 '+res.unifiedCount+' 科');
-    if(res.selfCount>0)    combo.push('自命题 '+res.selfCount+' 科');
-    var rateNote = combo.join(' + ');
-    if(res.isVip && res.baseAmount>0){
-      rateNote += ' · 老学员统一 7 折，¥200 券不可用';
-    }else if(res.selfCount>0){
-      rateNote += res.subjectCount>0
-        ? '（自命题不计入折扣科数）'
-        : '（按课时计费，不参与科数折扣）';
+    // 添加科目卡右上角的折扣档位胶囊
+    var chip = $('#subChip');
+    if(chip){
+      if(res.rateInfo && res.baseAmount>0){
+        chip.textContent = (res.isVip ? '老学员 7 折' : res.rateInfo.label);
+        chip.className = 'chip';
+      }else{
+        chip.textContent = res.selfAmount>0 ? '自命题按课时计费' : '未计折扣';
+        chip.className = 'chip grey';
+      }
     }
-    if(rateHtml !== lastRate){ $('#rateLab').innerHTML = rateHtml; lastRate = rateHtml; }
-    $('#rateNote').textContent = rateNote;
-
-    var th = tierHint(res);
-    var thEl = $('#tierHint');
-    if(thEl){ thEl.innerHTML = th ? th.html : ''; thEl.classList.toggle('show', !!th); }
-
-    var chip = $('#pubChip');
-    if(res.rateInfo && res.baseAmount>0){ chip.textContent = res.rateInfo.label; chip.className='chip'; }
-    else { chip.textContent = '未计折扣'; chip.className='chip grey'; }
 
     // 老学员提示
-    $('#vipHint').classList.toggle('show', res.isVip);
+    var vh = $('#vipHint');
+    if(vh) vh.classList.toggle('show', res.isVip);
 
     $('#calcLines').innerHTML = res.lines.map(function(l){ return '· '+l; }).join('<br>');
     $('#calcSum').textContent = '合计：' + res.calcTotal;
     $('#copyCalc').dataset.payload = res.calcTotal;
 
     updateRowSub();
+    syncAllSubjectRows();           // 科目数据变化 → 报价单行数据跟随
+    renderQuote();                 // 科目变化会同步到报价单行
     updateQuoteTotals();
   }
 
@@ -2873,6 +2608,64 @@
 
   /* ===== 报价单：合计可编辑 + 复制图片 + 折叠 ===== */
   var quoteManual = { best:null };   // 手动覆盖值（null = 跟随自动）；总价格不可覆盖
+
+  /* ---- 左侧科目 ↔ 右侧报价单 双向同步 ----
+     左加一科 → 报价单在赠课之前插入一行（带 sid）
+     左删一科 → 报价单对应行删除
+     右删带 sid 的行 → 左侧科目同步删除
+     科目名称 / 数量 / 课时 / 层次变化 → 报价单行名称与原价跟随 */
+  function quoteInsertIndex(){
+    for(var i=0;i<quoteRows.length;i++){
+      if(quoteKindOf(quoteRows[i].off) === 'gift') return i;
+    }
+    return quoteRows.length;
+  }
+  function quoteRowBySid(sid){
+    for(var i=0;i<quoteRows.length;i++){ if(quoteRows[i].sid === sid) return quoteRows[i]; }
+    return null;
+  }
+  function syncSubjectRow(subj){
+    if(!quoteRows) return;
+    var name  = subDisplayName(subj);
+    var price = subOrigin(subj);
+    var off   = quoteSingleOff(price);
+    var qr = quoteRowBySid(subj.id);
+    if(!qr){
+      qr = { sid:subj.id, name:name, price:price, off:off };
+      quoteRows.splice(quoteInsertIndex(), 0, qr);
+    }else{
+      qr.name = name; qr.price = price; qr.off = off;
+    }
+  }
+  function syncAllSubjectRows(){
+    if(!quoteRows) return;
+    state.subjects.forEach(syncSubjectRow);
+    // 清掉没有对应科目的孤儿 sid 行（例如草稿里科目已删）
+    var live = {};
+    state.subjects.forEach(function(s){ live[s.id] = 1; });
+    var removed = false;
+    for(var i=quoteRows.length-1;i>=0;i--){
+      if(quoteRows[i].sid != null && !live[quoteRows[i].sid]){ quoteRows.splice(i,1); removed = true; }
+    }
+    if(removed) renderQuote();
+  }
+  function removeSubjectById(id){
+    state.subjects = state.subjects.filter(function(s){ return s.id !== id; });
+    if(quoteRows){
+      for(var i=quoteRows.length-1;i>=0;i--){
+        if(quoteRows[i].sid === id){ quoteRows.splice(i,1); }
+      }
+    }
+    renderSubjects(); render();
+  }
+  function addSubject(kind){
+    var s = { id:state.seq++, kind:kind, name:'', count:1, tier:'c985', hours:30 };
+    state.subjects.push(s);
+    syncSubjectRow(s);
+    renderSubjects(); render();
+    var rows = $('.prow');
+    if(rows.length){ rows[rows.length-1].classList.add('new'); }
+  }
 
   function quoteBestValue(){
     if(quoteManual.best != null) return quoteManual.best;
@@ -3726,16 +3519,35 @@
     var d = loadQuoteDraft();
     if(d){
       quoteRows = d.rows.map(function(r){
-        return { name:String(r.name == null ? '' : r.name), price:isFinite(r.price)?r.price:0, off:String(r.off == null ? '' : r.off) };
+        var q = { name:String(r.name == null ? '' : r.name), price:isFinite(r.price)?r.price:0, off:String(r.off == null ? '' : r.off) };
+        if(r.sid != null) q.sid = r.sid;
+        return q;
       });
       quoteManual.best = (d.best == null ? null : d.best);
       if(d.title && $('#quoteTitle')) $('#quoteTitle').textContent = d.title;
+      // 草稿带科目表 → 重建左侧科目（id 与报价单 sid 对应）
+      if(Array.isArray(d.subjects) && d.subjects.length){
+        state.subjects = d.subjects.map(function(s){
+          var id = isFinite(s.id) && s.id > 0 ? s.id : state.seq++;
+          return { id:id, kind:KIND_INFO[s.kind] ? s.kind : 'unified',
+                   name:String(s.name||''), count:Math.max(1, s.count||1),
+                   tier:TIER_PRICE[s.tier] ? s.tier : 'c985', hours:Math.max(1, s.hours||30) };
+        });
+        state.seq = state.seq;
+        for(var i=0;i<state.subjects.length;i++){
+          if(state.subjects[i].id >= state.seq) state.seq = state.subjects[i].id + 1;
+        }
+        renderSubjects();
+      }else{
+        // 旧草稿没有科目信息：解除 sid 关联，避免误删
+        quoteRows.forEach(function(r){ if('sid' in r) delete r.sid; });
+      }
       draftRestored = true;
       return;
     }
-    quoteRows = QUOTE_ROWS.map(function(r){
-      var o = r.kind === 'gift' ? '赠送' : quoteSingleOff(r.price);
-      return { name:r.name, price:r.price, off:o };
+    // 默认：只有赠课；正价科目由左侧「添加科目」带出
+    quoteRows = QUOTE_ROWS.filter(function(r){ return r.kind === 'gift'; }).map(function(r){
+      return { name:r.name, price:r.price, off:'赠送' };
     });
   }
   function quoteTotal(){
@@ -3928,13 +3740,17 @@
       }
     });
 
-    // 删除行
+    // 删除行：带 sid 的行（由左侧科目生成）→ 左侧科目同步删除
     tb.addEventListener('click', function(e){
       var del = e.target.closest('[data-del]');
       if(!del) return;
       var i = parseInt(del.dataset.del, 10);
-      quoteRows.splice(i, 1);
-      renderQuote();
+      var removed = quoteRows.splice(i, 1)[0];
+      if(removed && removed.sid != null){
+        removeSubjectById(removed.sid);      // 内部会重渲染两侧
+      }else{
+        renderQuote();
+      }
     });
 
     // 合计行编辑 + 工具条
@@ -3984,23 +3800,10 @@
     });
   });
 
-  // 公共课加减
-  $('#pubCount').parentElement.addEventListener('click', function(e){
-    var b = e.target.closest('button[data-step]');
-    if(!b) return;
-    var inp = $('#pubCount');
-    var v = (parseInt(inp.value,10)||0) + parseInt(b.dataset.step,10);
-    v = Math.max(0, Math.min(20, v));
-    inp.value = v; state.pubCount = v; detent(inp); render();
-  });
-  $('#pubCount').addEventListener('input', function(){
-    var v = parseInt(this.value,10);
-    if(isNaN(v)) v = 0;
-    v = Math.max(0, Math.min(20, v));
-    state.pubCount = v; render();
-    if(parseInt(this.value,10)!==v) this.value = v;
-  });
-  $('#pubCount').addEventListener('blur', function(){ this.value = state.pubCount; });
+  // 添加科目：公共课 / 统考专业课 / 自命题专业课
+  $('#addPub').addEventListener('click',  function(){ addSubject('pub'); });
+  $('#addUni').addEventListener('click',  function(){ addSubject('unified'); });
+  $('#addSelf').addEventListener('click', function(){ addSubject('self'); });
 
   // 老学员开关
   var vipChk = $('#vipChk');
@@ -4011,50 +3814,41 @@
     });
   }
 
-  // 专业课行内交互
+  // 科目列表行内交互
   $('#proList').addEventListener('click', function(e){
     var sb = e.target.closest('button[data-step]');
     if(sb){
       var inp = sb.closest('.stepper').querySelector('input');
       var prow = sb.closest('.prow');
-      var row = state.rows.filter(function(r){ return r.id===parseInt(prow.dataset.id,10); })[0];
-      if(!row) return;
+      var subj = state.subjects.filter(function(s){ return s.id===parseInt(prow.dataset.id,10); })[0];
+      if(!subj) return;
       var v = (parseInt(inp.value,10)||1) + parseInt(sb.dataset.step,10);
       v = Math.max(1, Math.min(20, v));
-      inp.value = v; row.count = v; detent(inp); render(); return;
+      inp.value = v; subj.count = v; detent(inp); render(); return;
     }
     var db = e.target.closest('button[data-del]');
     if(db){
-      var did = parseInt(db.dataset.del,10);
-      state.rows = state.rows.filter(function(r){ return r.id!==did; });
-      renderRows(); render();
+      removeSubjectById(parseInt(db.dataset.del,10));
     }
   });
   $('#proList').addEventListener('input', function(e){
     var f = e.target.dataset.f;
     if(!f) return;
     var prow = e.target.closest('.prow');
-    var row = state.rows.filter(function(r){ return r.id===parseInt(prow.dataset.id,10); })[0];
-    if(!row) return;
-    if(f==='name'){ row.name = e.target.value; }
+    var subj = state.subjects.filter(function(s){ return s.id===parseInt(prow.dataset.id,10); })[0];
+    if(!subj) return;
+    if(f==='name'){ subj.name = e.target.value; }
     else if(f==='hours'){
-      var h = parseInt(e.target.value,10); if(isNaN(h)) h = 1;
-      h = Math.max(1, Math.min(400, h)); row.hours = h;
-      if(parseInt(e.target.value,10)!==h) e.target.value = h;
+      var hh = parseInt(e.target.value,10); if(isNaN(hh)) hh = 1;
+      hh = Math.max(1, Math.min(400, hh)); subj.hours = hh;
+      if(parseInt(e.target.value,10)!==hh) e.target.value = hh;
     }
     else if(f==='count'){
       var c = parseInt(e.target.value,10); if(isNaN(c)) c = 1;
-      c = Math.max(1, Math.min(20, c)); row.count = c;
+      c = Math.max(1, Math.min(20, c)); subj.count = c;
       if(parseInt(e.target.value,10)!==c) e.target.value = c;
     }
     render();
-  });
-
-  $('#addPro').addEventListener('click', function(){
-    state.rows.push({ id:state.seq++, name:'', type:'unified', count:1, tier:'c985', hours:30 });
-    renderRows(); render();
-    var last = $$('.prow').pop();
-    if(last){ last.classList.add('new'); }
   });
 
   /* ================= 复制 ================= */
@@ -4749,69 +4543,8 @@
   }
 
 
-  /* ================= 主题切换 ================= */
-  var THEMES = {
-    minimal: {
-      name:'简约现代',
-      ico:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='3.5' y='3.5' width='17' height='17' rx='2.5'/><path d='M7.5 12h9'/></svg>"
-    },
-    cyberpunk: {
-      name:'赛博朋克',
-      ico:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3z'/><circle cx='12' cy='12' r='2.6'/><path d='M12 9.4V6.2M12 17.8v-3.2M8.3 10.2 5.6 8.6M15.7 10.2l2.7-1.6M8.3 13.8l-2.7 1.6M15.7 13.8l2.7 1.6'/></svg>"
-    }
-  };
-  var THEME_KEY = 'ttb_theme_v2';
-  var themeKey = 'minimal';
-  // 旧版主题键迁移（tactile → minimal）；cyberpunk 仍是有效键，保留为显式兜底
-  var LEGACY_THEME = { tactile:'minimal', cyberpunk:'cyberpunk' };
-  function applyTheme(key, persist){
-    if(!THEMES[key]){
-      if(LEGACY_THEME[key] && THEMES[LEGACY_THEME[key]]) key = LEGACY_THEME[key];
-      else key = 'minimal';
-    }
-    themeKey = key;
-    var root = document.documentElement;
-    // 主题切换期间禁用过渡：颜色瞬时到位，不留中间态
-    root.classList.add('theme-switching');
-    root.setAttribute('data-theme', key);
-    void root.offsetWidth;   // 强制重算，确保新样式已生效
-    root.classList.remove('theme-switching');
-    var ico = $('#themeIco'), txt = $('#themeTxt'), btn = $('#themeBtn');
-    if(ico) ico.innerHTML = THEMES[key].ico;
-    if(txt) txt.textContent = THEMES[key].name;
-    if(btn) btn.title = '当前主题：' + THEMES[key].name + '（点击切换）';
-    if(persist){ try{ localStorage.setItem(THEME_KEY, key); }catch(e){} }
-  }
-  function buildThemeMenu(){
-    var menu = $('#themeMenu');
-    if(!menu) return;
-    var html = '';
-    for(var k in THEMES){
-      if(!Object.prototype.hasOwnProperty.call(THEMES,k)) continue;
-      html += '<div class="theme-opt'+(k===themeKey?' sel':'')+'" data-theme-key="'+k+'" role="option" aria-selected="'+(k===themeKey)+'">'+
-                '<span class="theme-ico">'+THEMES[k].ico+'</span>'+
-                '<span>'+THEMES[k].name+'</span><span class="tick">✓</span>'+
-              '</div>';
-    }
-    menu.innerHTML = html;
-  }
-  function toggleThemeMenu(force){
-    var pick = $('#themePick');
-    if(!pick) return;
-    var open = force !== undefined ? force : !pick.classList.contains('open');
-    pick.classList.toggle('open', open);
-    var btn = $('#themeBtn');
-    if(btn) btn.setAttribute('aria-expanded', String(open));
-    if(open) buildThemeMenu();
-  }
-  function pickTheme(key){
-    applyTheme(key, true);
-    toggleThemeMenu(false);
-    scToast('已切换到「' + THEMES[key].name + '」主题');
-  }
-
   // 报价单能力对外暴露（便于自动化校验）
-  window.__quoteApi = { copyImage:copyQuoteImage, drawCanvas:drawQuoteCanvas, state:function(){ return { total:quoteTotalValue(), best:quoteBestValue(), manual:quoteManual }; } };
+  window.__quoteApi = { copyImage:copyQuoteImage, drawCanvas:drawQuoteCanvas, state:function(){ return { total:quoteTotalValue(), best:quoteBestValue(), manual:quoteManual, subjects:state.subjects, rows:quoteRows }; } };
 
 
   /* ================= 按下残留反馈 =================
@@ -4820,7 +4553,7 @@
      让「按下去了」被明确感知，随后自然回弹。 */
   (function(){
     'use strict';
-    var SEL = '.sbtn,.copybtn,.theme-btn,.sc-chip,.sc-lock,.del,.addbtn,' +
+    var SEL = '.sbtn,.copybtn,.sc-chip,.sc-lock,.del,.addbtn,' +
               '.qtool,.tplbtn,.qadd,.diff-fix,.stepper button,.cfbtn,.dd-btn,.tab,.vip-toggle';
     var HOLD = 140;
     var timer = null;
@@ -4858,7 +4591,12 @@
     return {
       title: ($('#quoteTitle') ? $('#quoteTitle').textContent : '').trim(),
       rows: quoteRows.map(function(r){
-        return { name:String(r.name), price:isFinite(r.price)?r.price:0, off:String(r.off == null ? '' : r.off) };
+        var q = { name:String(r.name), price:isFinite(r.price)?r.price:0, off:String(r.off == null ? '' : r.off) };
+        if(r.sid != null) q.sid = r.sid;
+        return q;
+      }),
+      subjects: state.subjects.map(function(s){
+        return { id:s.id, kind:s.kind, name:String(s.name||''), count:s.count, tier:s.tier, hours:s.hours };
       }),
       best: quoteManual.best,
       t: Date.now()
@@ -4899,16 +4637,19 @@
       okText:'重置',
       onOk:function(){
         try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
-        quoteRows = QUOTE_ROWS.map(function(r){
-          var o = r.kind === 'gift' ? '赠送' : quoteSingleOff(r.price);
-          return { name:r.name, price:r.price, off:o };
+        quoteRows = QUOTE_ROWS.filter(function(r){ return r.kind === 'gift'; }).map(function(r){
+          return { name:r.name, price:r.price, off:'赠送' };
         });
         quoteManual.best = null;
+        state.subjects = [];
+        state.vip = false;
+        var vc = $('#vipChk'); if(vc) vc.checked = false;
         if($('#quoteTitle')) $('#quoteTitle').textContent = DEFAULT_TITLE;
+        renderSubjects();
         renderQuote();
         paintQuoteTotals();
         saveQuoteDraft();
-        scToast('已恢复默认报价单');
+        scToast('已恢复默认报价单（仅赠课）');
       }
     });
   }
@@ -4946,10 +4687,10 @@
   }
 
   /* ================= 启动 ================= */
-  renderRows();
   var _tEl = $('#quoteTitle');
   DEFAULT_TITLE = _tEl ? (_tEl.textContent || '').trim() : '';
   initQuoteRows();
+  renderSubjects();
   renderQuote();
   bindQuote();
   bindP0();
@@ -4958,36 +4699,10 @@
     var _dEl = $('#quoteDraft');
     if(_dEl) _dEl.textContent = '已恢复上次草稿';
   }
-  // 报价单默认折叠
-  var qBody = $('#quotePanel'), qFold = $('#quoteFold');
-  if(qBody) qBody.hidden = true;
-  if(qFold) qFold.setAttribute('aria-expanded','false');
+  // 报价单在右栏为主展示区，默认展开
   paintQuoteTotals();
   render();
   scInit();
-  var savedTheme = 'minimal';
-  try{ savedTheme = localStorage.getItem(THEME_KEY) || 'minimal'; }catch(e){}
-  applyTheme(savedTheme, false);
-  var themeBtn = $('#themeBtn');
-  if(themeBtn) themeBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    toggleThemeMenu();
-  });
-  var themeMenu = $('#themeMenu');
-  if(themeMenu) themeMenu.addEventListener('click', function(e){
-    var opt = e.target.closest('[data-theme-key]');
-    if(opt){ e.stopPropagation(); pickTheme(opt.dataset.themeKey); }
-  });
-  document.addEventListener('click', function(){
-    var pick = $('#themePick');
-    if(pick && pick.classList.contains('open')) toggleThemeMenu(false);
-  });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape'){
-      var pick = $('#themePick');
-      if(pick && pick.classList.contains('open')) toggleThemeMenu(false);
-    }
-  });
 })();
 </script>
 
@@ -5053,7 +4768,7 @@
       });
 
       /* ---- 5. 关键节点是否存在 ---- */
-      ['tabs','total','quoteBody','quotePanel','quoteFold','quoteTotal','quoteBest','themeBtn'].forEach(function(id){
+      ['tabs','proList','subCard','quoteBody','quotePanel','quoteFold','quoteTotal','quoteBest','calcLines','calcSum'].forEach(function(id){
         if(!document.getElementById(id)) add('缺少关键节点 #' + id);
       });
 
