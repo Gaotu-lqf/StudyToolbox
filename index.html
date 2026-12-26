@@ -219,22 +219,31 @@
   #openAdd.big{padding:11px 26px;font-size:15px;border-radius:11px}
   #vipChip{cursor:pointer}
 
-  /* ============ 添加课程抽屉（左侧弹出） ============ */
-  .addmask{position:fixed;inset:0;z-index:300;background:rgba(18,18,22,.45);
+  /* ============ 添加课程抽屉（左侧浮层：四周留白 + 圆角 + 投影 + 悬浮） ============ */
+  .addmask{position:fixed;inset:0;z-index:300;background:rgba(18,18,22,.42);
+    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
     opacity:0;transition:opacity .22s var(--ease)}
   .addmask[hidden]{display:none}
   .addmask.open{opacity:1}
-  .adddrawer{position:fixed;left:0;top:0;bottom:0;z-index:301;width:min(460px,94vw);
-    background:var(--surf);border-right:1px solid var(--line);
-    box-shadow:28px 0 60px rgba(0,0,0,.20);
-    transform:translateX(-104%);transition:transform .26s var(--ease);
-    display:flex;flex-direction:column}
+  .adddrawer{position:fixed;left:16px;top:16px;bottom:16px;z-index:301;
+    width:min(460px, calc(100vw - 32px));
+    background:var(--surf);
+    border:1px solid var(--line);
+    border-radius:20px;
+    box-shadow:0 22px 60px rgba(16,16,20,.24), 0 4px 14px rgba(16,16,20,.08);
+    transform:translateX(calc(-100% - 28px)) scale(.98);
+    transition:transform .28s var(--ease), box-shadow .2s var(--ease);
+    display:flex;flex-direction:column;overflow:hidden}
   .addmask.open .adddrawer{transform:none}
+  /* 悬浮：阴影加深 + 轻微上浮 */
+  .addmask.open .adddrawer:hover{
+    box-shadow:0 28px 70px rgba(16,16,20,.30), 0 8px 20px rgba(16,16,20,.14);
+    transform:translateY(-2px)}
   .addhead{display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:14px 16px;border-bottom:1px solid var(--line);flex:none}
-  .addttl{font-size:15px;font-weight:800}
+    padding:16px 18px;border-bottom:1px solid var(--line);flex:none}
+  .addttl{font-size:15px;font-weight:800;letter-spacing:.01em}
   .addacts{display:flex;gap:8px}
-  .addbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 22px}
+  .addbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 22px}
   .pend-sum{margin-top:12px;padding:9px 12px;border-radius:9px;
     background:var(--accent-soft);border:1px dashed var(--line);
     font-size:12px;color:var(--ink-2);line-height:1.6}
@@ -3867,6 +3876,7 @@
   }
   function closeAdd(){
     pending.rows = [];
+    renderPend();             // 清掉暂存列表 DOM，避免关闭后残留旧节点
     var m = $('#addMask');
     if(!m) return;
     m.classList.remove('open');
@@ -3880,7 +3890,8 @@
   $('#addCancel').addEventListener('click', closeAdd);
   var addMaskEl = $('#addMask');
   if(addMaskEl){
-    addMaskEl.addEventListener('mousedown', function(e){ if(e.target === addMaskEl) closeAdd(); });
+    // 点遮罩空白处关闭（pointerdown 同时覆盖鼠标/触屏；从抽屉内按住拖出松手不触发）
+    addMaskEl.addEventListener('pointerdown', function(e){ if(e.target === addMaskEl) closeAdd(); });
   }
   // Esc 关闭抽屉（确认框/模板弹窗优先）
   document.addEventListener('keydown', function(e){
