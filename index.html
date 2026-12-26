@@ -1300,15 +1300,28 @@
                0 0 0 1.5px rgba(232,53,47,.42);
   }
   .qbest-auto{
-    margin-left:8px;padding:0 9px;height:22px;line-height:22px;border-radius:6px;
-    font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;vertical-align:middle;
+    position:relative;margin-left:8px;padding:0;width:22px;height:22px;border-radius:6px;
+    font-family:inherit;cursor:pointer;vertical-align:middle;
+    display:inline-flex;align-items:center;justify-content:center;
     border:1px solid rgba(232,53,47,.34);background:rgba(232,53,47,.06);color:#E8352F;
-    transition:background .15s var(--ease),border-color .15s var(--ease);
+    transition:background .15s var(--ease),border-color .15s var(--ease),transform .08s linear;
   }
-  /* 自定义态按钮独占一行：标签+数值框+按钮同行会超出单元格（td 有 ellipsis）出现红色「...」 */
-  .qtable tfoot td.qt-off .qbest-auto{display:block;width:max-content;margin:6px auto 0}
   .qbest-auto:hover{background:rgba(232,53,47,.14);border-color:rgba(232,53,47,.6)}
+  .qbest-auto:active{transform:translateY(1px) scale(.94)}
+  .qbest-auto svg{width:13px;height:13px;display:block}
   .qbest-auto[hidden]{display:none}
+  /* 悬浮提示：鼠标放上显示「恢复自动」，移开消失（右对齐到图标，向左展开，不溢出单元格） */
+  .qbest-auto .qba-tip{
+    position:absolute;top:calc(100% + 7px);right:0;
+    transform:translateY(-2px);
+    background:#141416;color:#fff;font-size:11px;font-weight:500;line-height:1;
+    padding:5px 9px;border-radius:6px;white-space:nowrap;
+    opacity:0;pointer-events:none;transition:opacity .15s var(--ease),transform .15s var(--ease);
+    box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:60;
+  }
+  .qbest-auto:hover .qba-tip,.qbest-auto:focus .qba-tip{opacity:1;transform:translateY(0)}
+  /* 合计行单元格允许提示气泡溢出（td 默认 overflow:hidden 会裁掉悬浮提示） */
+  .qtable tfoot td.qt-off{overflow:visible}
   .qtools{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
   .qtool{
     padding:7px 14px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;
@@ -1906,7 +1919,6 @@
   [data-theme="minimal"] .qtable tfoot td .qcell.qsum {
       min-width:0;max-width:100%;padding:0 6px;
     }
-    .qbest-auto{margin:4px 0 0;display:block}
     /* 新列宽在窄屏收缩：否则表格最小宽度 422px 会横向溢出 */
     .qtable th.qt-price{width:56px}
     .qtable th.qt-off{width:112px}
@@ -2004,7 +2016,10 @@
             <td class="qt-drag"></td>
             <td class="qt-name">总价格</td>
             <td class="qt-price"><span class="qcell qsum qauto" id="quoteTotal" data-total title="由「课程原价」列自动求和">31333</span></td>
-            <td class="qt-off"><span class="qlab">全科优惠后最低</span><span class="qcell qsum" contenteditable="true" id="quoteBest" data-best>16255</span><button type="button" class="qbest-auto" id="quoteBestAuto" hidden>恢复自动</button></td>
+            <td class="qt-off"><span class="qlab">全科优惠后最低</span><span class="qcell qsum" contenteditable="true" id="quoteBest" data-best>16255</span><button type="button" class="qbest-auto" id="quoteBestAuto" hidden aria-label="恢复自动">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4 3 7.5 6.5 11"/><path d="M3 7.5h7a4 4 0 0 1 0 8"/></svg>
+  <span class="qba-tip">恢复自动</span>
+</button></td>
             <td class="qt-op"></td>
           </tr>
         </tfoot>
@@ -2696,7 +2711,7 @@
     if(bEl){
       bEl.classList.toggle('is-manual', isManual);
       bEl.title = isManual
-        ? '已手动填写，不再跟随上方「优惠后总价」。点右侧「恢复自动」可退回。'
+        ? '已手动填写，不再跟随上方「优惠后总价」。点右侧撤回图标可退回。'
         : '自动跟随上方「优惠后总价」。点击可直接改成自定义金额。';
     }
     var aBtn = $('#quoteBestAuto');
