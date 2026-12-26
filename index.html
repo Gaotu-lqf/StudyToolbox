@@ -2027,7 +2027,7 @@
 
       <div class="quote-foot">
         <button class="qadd" id="quoteAdd" type="button">＋ 添加课程</button>
-        <div class="qf-l">课程名称、原价、优惠价、优惠后最低均可直接点击编辑；赠送课程在优惠价填写「赠送」。正价行的优惠价按当前折扣自动计算（自命题按课时规则，公共课/统考按档位），手动编辑后不再跟随。总价格由「课程原价」列自动求和，不可修改。</div>
+        <div class="qf-l">课程名称、原价、优惠价、优惠后最低均可直接点击编辑；赠送课程在优惠价填写「赠送」。正价行的优惠价只展示单科优惠（自命题按课时规则；公共课/统考普通 85折−200、老学员 7 折），手动编辑后不再跟随；多科档位折扣体现在「全科优惠后最低」。总价格由「课程原价」列自动求和，不可修改。</div>
         <div class="qtools">
           <button class="qtool" id="quoteTpl" type="button">模板</button>
           <button class="qtool" id="quoteCopy" type="button">复制为图片</button>
@@ -3617,20 +3617,21 @@
     tb.innerHTML = html;
     updateQuoteTotals();
   }
-  /* ---- 优惠价按当前折扣口径自动计算（仅 offAuto 行；手动编辑过的行不覆盖） ----
-     公共课/统考：原价 × 当前档位折扣率（老学员 7 折）
-     自命题：原价 × 课时规则折扣（与左侧「本项小计」口径一致） */
+  /* ---- 优惠价 = 单科优惠（仅 offAuto 行；手动编辑过的行不覆盖） ----
+     公共课/统考：普通 85折 − 200；老学员 7 折（¥200 券不可用）
+     自命题：原价 × 课时规则折扣（与左侧「本项小计」口径一致，不受老学员影响）
+     注意：这里只展示「单科」优惠，多科档位折扣（8折/75折）只体现在「全科优惠后最低」里 */
   function refreshAutoOffs(){
     if(!quoteRows) return;
-    var res = compute();
-    var rate = res.rateInfo ? res.rateInfo.r : 1;
+    var isVip = !!state.vip;
     quoteRows.forEach(function(r){
       if(r.offAuto !== true) return;
+      var price = isFinite(r.price) ? r.price : 0;
       if(r.kind === 'self'){
         var dr = selfRate(r.hours || 30, r.tier || 'c985');
-        r.off = Math.round((isFinite(r.price) ? r.price : 0) * dr.r);
+        r.off = Math.round(price * dr.r);
       }else if(r.kind === 'pub' || r.kind === 'unified'){
-        r.off = Math.round((isFinite(r.price) ? r.price : 0) * rate);
+        r.off = isVip ? Math.round(price * 0.7) : Math.round(price * 0.85 - 200);
       }
     });
     // 直刷 DOM（用户正在编辑的单元格跳过）
