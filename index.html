@@ -1305,6 +1305,8 @@
     border:1px solid rgba(232,53,47,.34);background:rgba(232,53,47,.06);color:#E8352F;
     transition:background .15s var(--ease),border-color .15s var(--ease);
   }
+  /* 自定义态按钮独占一行：标签+数值框+按钮同行会超出单元格（td 有 ellipsis）出现红色「...」 */
+  .qtable tfoot td.qt-off .qbest-auto{display:block;width:max-content;margin:6px auto 0}
   .qbest-auto:hover{background:rgba(232,53,47,.14);border-color:rgba(232,53,47,.6)}
   .qbest-auto[hidden]{display:none}
   .qtools{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
