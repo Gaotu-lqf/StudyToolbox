@@ -2027,7 +2027,7 @@
 
       <div class="quote-foot">
         <button class="qadd" id="quoteAdd" type="button">＋ 添加课程</button>
-        <div class="qf-l">课程名称、原价、优惠价、优惠后最低均可直接点击编辑；赠送课程在优惠价填写「赠送」。总价格由「课程原价」列自动求和，不可修改。</div>
+        <div class="qf-l">课程名称、原价、优惠价、优惠后最低均可直接点击编辑；赠送课程在优惠价填写「赠送」。正价行的优惠价按当前折扣自动计算（自命题按课时规则，公共课/统考按档位），手动编辑后不再跟随。总价格由「课程原价」列自动求和，不可修改。</div>
         <div class="qtools">
           <button class="qtool" id="quoteTpl" type="button">模板</button>
           <button class="qtool" id="quoteCopy" type="button">复制为图片</button>
@@ -2641,11 +2641,6 @@
   ];
   var quoteRows = null;
 
-  // 单科优惠价：原价 × 0.85 − 200（与图片中的 5733 / 6583 口径一致）
-  function quoteSingleOff(price){
-    if(!isFinite(price) || price <= 0) return '';
-    return Math.round(price * 0.85 - 200);
-  }
   function quoteKindOf(off){
     var s = String(off == null ? '' : off).trim();
     if(s === '赠送' || s === '免费' || s === '赠') return 'gift';
@@ -2681,15 +2676,17 @@
       quoteRows.splice(quoteInsertIndex(), 0, {
         name: r.name || pendDefaultName(r),
         price: price,
-        off: quoteSingleOff(price),
+        off: '',                      // 占位，refreshAutoOffs 按当前折扣口径填充
+        offAuto: true,
         kind: r.kind,
         tier: r.tier,
         hours: r.hours
       });
     });
+    refreshAutoOffs();              // 新行计入后档位可能跳档，先算数据再渲染
     pending.rows = [];
     closeAdd(true);
-    render();                       // 数据已进入报价单 → 重绘并重算优惠总价
+    render();
   }
 
   function quoteBestValue(){
@@ -2980,7 +2977,7 @@
         return {
           name:String(r.name), price:isFinite(r.price)?r.price:0, off:String(r.off == null ? '' : r.off),
           kind:String(r.kind || (quoteKindOf(r.off) === 'gift' ? 'gift' : 'unified')),
-          tier:String(r.tier || 'c985'), hours:Math.max(1, r.hours || 30)
+          tier:String(r.tier || 'c985'), hours:Math.max(1, r.hours || 30), offAuto: r.offAuto === true
         };
       }),
       time: Date.now()
@@ -3184,7 +3181,8 @@
     quoteRows = t.rows.map(function(r){
       return {
         name:String(r.name), price:isFinite(r.price)?r.price:0, off:String(r.off == null ? '' : r.off),
-        kind:String(r.kind || 'unified'), tier:String(r.tier || 'c985'), hours:Math.max(1, r.hours || 30)
+        kind:String(r.kind || 'unified'), tier:String(r.tier || 'c985'), hours:Math.max(1, r.hours || 30),
+        offAuto: r.offAuto === true
       };
     });
     if(t.title && $('#quoteTitle')) $('#quoteTitle').textContent = t.title;
@@ -3579,6 +3577,7 @@
         if(KIND_INFO[k]) q.kind = k;
         if(r.hours != null) q.hours = r.hours;
         if(r.tier) q.tier = r.tier;
+        if(r.offAuto) q.offAuto = true;
         return q;
       });
       quoteManual.best = (d.best == null ? null : d.best);
@@ -3618,8 +3617,36 @@
     tb.innerHTML = html;
     updateQuoteTotals();
   }
+  /* ---- 优惠价按当前折扣口径自动计算（仅 offAuto 行；手动编辑过的行不覆盖） ----
+     公共课/统考：原价 × 当前档位折扣率（老学员 7 折）
+     自命题：原价 × 课时规则折扣（与左侧「本项小计」口径一致） */
+  function refreshAutoOffs(){
+    if(!quoteRows) return;
+    var res = compute();
+    var rate = res.rateInfo ? res.rateInfo.r : 1;
+    quoteRows.forEach(function(r){
+      if(r.offAuto !== true) return;
+      if(r.kind === 'self'){
+        var dr = selfRate(r.hours || 30, r.tier || 'c985');
+        r.off = Math.round((isFinite(r.price) ? r.price : 0) * dr.r);
+      }else if(r.kind === 'pub' || r.kind === 'unified'){
+        r.off = Math.round((isFinite(r.price) ? r.price : 0) * rate);
+      }
+    });
+    // 直刷 DOM（用户正在编辑的单元格跳过）
+    var active = document.activeElement;
+    $$('#quoteBody tr').forEach(function(tr){
+      var i = parseInt(tr.dataset.i, 10);
+      var r = quoteRows[i];
+      if(!r || r.offAuto !== true) return;
+      var cell = tr.querySelector('.qt-off .qcell');
+      if(!cell || cell === active) return;
+      cell.textContent = (r.off === '' || r.off == null) ? '' : fmtPlain(r.off);
+    });
+  }
   function updateQuoteTotals(){
     if(!quoteRows) return;
+    refreshAutoOffs();
     paintQuoteTotals();
     if(draftReady) scheduleDraftSave();
   }
@@ -3760,28 +3787,12 @@
         quoteRows[i].name = val;
       }else if(f === 'off'){
         quoteRows[i].off = val;
+        quoteRows[i].offAuto = false;      // 手动编辑后不再被公式覆盖
         // 赠送态变化时刷新行样式
         var isGift = quoteKindOf(val) === 'gift';
         tr.classList.toggle('qfree', isGift);
       }
       renderCalc();                 // 价格/优惠变化影响总价与折扣口径
-    });
-
-    // 单价改动后，若优惠价是系统自动算出来的（非手填赠送），同步刷新
-    tb.addEventListener('change', function(e){
-      var cell = e.target.closest('.qcell');
-      if(!cell || cell.dataset.f !== 'price') return;
-      var i = parseInt(cell.closest('tr').dataset.i, 10);
-      var r = quoteRows[i];
-      if(quoteKindOf(r.off) === 'gift') return;      // 赠送不动
-      if(!r.off || r.off === '赠送') return;
-      var auto = quoteSingleOff(r.price);
-      // 只有当原优惠价恰好等于旧单科价时，才认为是自动值并同步
-      if(Math.abs(parseFloat(r.off) - quoteSingleOff(r.price + 0)) < 0.001 || /^[\d.]+$/.test(String(r.off))){
-        r.off = auto;
-        renderCalc();
-        renderQuote();
-      }
     });
 
     // 删除行（报价单即数据源 → 删行后重算总价与折扣）
@@ -4655,6 +4666,7 @@
         if(r.kind) q.kind = r.kind;
         if(r.hours != null) q.hours = r.hours;
         if(r.tier) q.tier = r.tier;
+        if(r.offAuto) q.offAuto = true;
         return q;
       }),
       vip: !!state.vip,
