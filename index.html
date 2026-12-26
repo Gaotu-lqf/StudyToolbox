@@ -209,7 +209,14 @@
 
   /* ============ 报价单居中展示 ============ */
   .sheetwrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-  .head-acts{display:flex;align-items:center;gap:10px;flex:none}
+  .head-acts{display:flex;align-items:center;gap:10px;flex:none;margin:12px 0 0}
+  #openAdd.big{padding:11px 26px;font-size:15px;border-radius:11px}
+  /* 合计行：灰底加粗、锁定编辑、不可拖动 */
+  .qtable tr.k-sum td{background:#F4F4F6;color:var(--ink-2)}
+  .qtable tr.k-sum:hover td{background:#F4F4F6}
+  .qtable tr.k-sum td.qt-name{color:var(--ink);font-weight:800}
+  .qtable tr.k-sum .qcell{font-weight:800}
+  .qtable tr.k-sum .qcell{cursor:default;background:transparent;box-shadow:none}
   #vipChip{cursor:pointer}
 
   /* ============ 添加课程抽屉（左侧弹出） ============ */
@@ -676,7 +683,7 @@
 
   /* Toast */
   .sc-toast{
-    position:fixed;left:50%;bottom:30px;transform:translate(-50%,16px);
+    position:fixed;left:50%;bottom:70px;transform:translate(-50%,16px);
     background:var(--dark);color:#EDEAE2;font-size:13px;font-weight:500;padding:11px 21px;
     border-radius:12px;opacity:0;pointer-events:none;transition:.25s var(--ease);
     box-shadow:0 12px 30px rgba(26,24,20,.34);z-index:99;max-width:86vw;text-align:center;
@@ -1949,10 +1956,10 @@
       <div>
         <h1>课程报价</h1>
         <p>报价单居中展示。点击「添加课程」配置科目，完成后自动进入报价单并计入优惠总价。</p>
-      </div>
-      <div class="head-acts">
-        <button class="chip chipbtn" id="vipChip" type="button" hidden title="老学员已开启，点击可修改">老学员 7 折</button>
-        <button class="sbtn primary" id="openAdd" type="button">＋ 添加课程</button>
+        <div class="head-acts">
+          <button class="sbtn primary big" id="openAdd" type="button">＋ 添加课程</button>
+          <button class="chip chipbtn" id="vipChip" type="button" hidden title="老学员已开启，点击可修改">老学员 7 折</button>
+        </div>
       </div>
     </div>
 
@@ -2002,8 +2009,8 @@
       </table>
 
       <div class="quote-foot">
-        <button class="qadd" id="quoteAdd" type="button">＋ 添加课程</button>
-        <div class="qf-l">课程名称、原价、优惠价、优惠后最低均可直接点击编辑；赠送课程在优惠价填写「赠送」。总价格由「课程原价」列自动求和，不可修改。</div>
+        <button class="qadd" id="quoteAdd" type="button">＋ 插入合计行</button>
+        <div class="qf-l">课程名称、原价、优惠价、优惠后最低均可直接点击编辑；赠送课程在优惠价填写「赠送」。点「＋插入合计行」在表尾插入合计行（原价求和、优惠价求和，赠送与文字不计）；总价格由「课程原价」列自动求和，不可修改。</div>
         <div class="qtools">
           <button class="qtool" id="quoteTpl" type="button">模板</button>
           <button class="qtool" id="quoteCopy" type="button">复制为图片</button>
@@ -2222,7 +2229,8 @@
     pub:     { label:'公共课',     badge:'公共课', short:'公' },
     unified: { label:'统考专业课', badge:'统考',   short:'统' },
     self:    { label:'自命题专业课', badge:'自命题', short:'自' },
-    gift:    { label:'赠课',       badge:'赠课',   short:'赠' }
+    gift:    { label:'赠课',       badge:'赠课',   short:'赠' },
+    sum:     { label:'合计',       badge:'合计',   short:'合' }
   };
   function kindLabel(k){ return (KIND_INFO[k] || KIND_INFO.unified).label; }
   function pendDefaultName(r){
@@ -2368,7 +2376,7 @@
        其余正价行（公共课/统考/手动添加）每行计 1 科 */
     var pubRows = [], uniRows = [], selfRows = [];
     quoteRows.forEach(function(r){
-      if(r.kind === 'gift' || quoteKindOf(r.off) === 'gift') return;
+      if(r.kind === 'gift' || r.kind === 'sum' || quoteKindOf(r.off) === 'gift') return;
       if(r.kind === 'self') selfRows.push(r);
       else if(r.kind === 'pub') pubRows.push(r);
       else uniRows.push(r);
@@ -2696,7 +2704,8 @@
     if(note) note.textContent = fmtPlain(quoteBestValue());
     var fs2 = $('#quoteFoldSum');
     if(fs2){
-      fs2.textContent = quoteRows.length + ' 门课 · 总价 ' + fmtPlain(quoteTotalValue()) +
+      var courseCnt = quoteRows.filter(function(r){ return r.kind !== 'sum'; }).length;
+      fs2.textContent = courseCnt + ' 门课 · 总价 ' + fmtPlain(quoteTotalValue()) +
                         ' · 优惠后最低 ' + fmtPlain(quoteBestValue());
     }
   }
@@ -2827,12 +2836,15 @@
     cell(xOff, y, cOff, thH, '#E8352F', '优惠价', '#FFFFFF', '800');
     y += thH;
 
-    // 数据
+    // 数据（合计行：灰底加粗）
     quoteRows.forEach(function(r){
       var off = String(r.off == null ? '' : r.off);
-      cell(xName, y, cName, rowH, '#FFFFFF', r.name, '#1F1D1A', '700');
-      cell(xPrice, y, cPrice, rowH, '#FFFFFF', fmtPlain(isFinite(r.price)?r.price:0), '#8D857A', '400');
-      cell(xOff, y, cOff, rowH, '#FFFFFF', off, '#E8352F', '700');
+      var isSum = r.kind === 'sum';
+      var bg = isSum ? '#F4F4F6' : '#FFFFFF';
+      var w  = isSum ? '800' : '700';
+      cell(xName, y, cName, rowH, bg, r.name, '#1F1D1A', w);
+      cell(xPrice, y, cPrice, rowH, bg, fmtPlain(isFinite(r.price)?r.price:0), '#8D857A', '400');
+      cell(xOff, y, cOff, rowH, bg, off, '#E8352F', w);
       y += rowH;
     });
 
@@ -2968,7 +2980,7 @@
     return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
   function tplTotal(rows){
-    return rows.reduce(function(a,r){ return a + (isFinite(r.price) ? r.price : 0); }, 0);
+    return rows.reduce(function(a,r){ if(r.kind === 'sum') return a; return a + (isFinite(r.price) ? r.price : 0); }, 0);
   }
 
   // 渲染模板列表
@@ -2985,6 +2997,8 @@
     var rows = (t && t.rows) || [];
     var total = tplTotal(rows);
     var gifts = rows.filter(function(r){ return quoteKindOf(r.off) === 'gift'; }).length;
+    var sums  = rows.filter(function(r){ return r.kind === 'sum'; }).length;
+    var courses = rows.length - sums;
     var MAX = 8;
     var html = '<div class="pv-head">'+
         '<img class="pv-logo" src="'+tplLogoSrc()+'" alt="">'+
@@ -3005,7 +3019,7 @@
       html += '<tr class="pv-more"><td colspan="3">…… 另有 '+(rows.length - MAX)+' 门课程</td></tr>';
     }
     html += '<tr class="pv-sum">'+
-      '<td>总价格 · '+rows.length+' 门</td>'+
+      '<td>总价格 · '+courses+' 门'+(sums?' · 含合计行':'')+'</td>'+
       '<td class="pv-p">'+fmtPlain(total)+'</td>'+
       '<td class="pv-o">送 '+gifts+'</td>'+
     '</tr>';
@@ -3082,11 +3096,13 @@
     quoteTpls.forEach(function(t, i){
       var total = tplTotal(t.rows);
       var gifts = t.rows.filter(function(r){ return quoteKindOf(r.off) === 'gift'; }).length;
+      var sums  = t.rows.filter(function(r){ return r.kind === 'sum'; }).length;
+      var courses = t.rows.length - sums;
       html += '<div class="tplrow" data-i="'+i+'">'+
         '<span class="ti" aria-hidden="true">☰</span>'+
         '<span class="tmeta">'+
           '<span class="tname" title="'+esc(t.name)+'">'+esc(t.name)+'</span>'+
-          '<span class="tinfo">'+t.rows.length+' 门课 · 总价 '+fmtPlain(total)+' · 赠送 '+gifts+' 门 · '+esc(tplTime(t.time||Date.now()))+'</span>'+
+          '<span class="tinfo">'+courses+' 门课 · 总价 '+fmtPlain(total)+' · 赠送 '+gifts+' 门'+(sums?' · 含合计行':'')+' · '+esc(tplTime(t.time||Date.now()))+'</span>'+
         '</span>'+
         '<span class="tacts">'+
           '<button class="tplbtn mini" data-tpl-apply="'+i+'" type="button">套用</button>'+
@@ -3441,6 +3457,7 @@
       if(!grab) return;
       var tr = grab.closest('tr.qrow');
       if(!tr) return;
+      if(tr.classList.contains('k-sum')) return;   // 合计行不可拖动
       e.preventDefault();
 
       var rows = qRowList();
@@ -3569,15 +3586,68 @@
     });
   }
   function quoteTotal(){
-    return quoteRows.reduce(function(a,r){ return a + (isFinite(r.price) ? r.price : 0); }, 0);
+    return quoteRows.reduce(function(a,r){ if(r.kind === 'sum') return a; return a + (isFinite(r.price) ? r.price : 0); }, 0);
   }
+  /* ---- 合计行：原价/优惠价分别求和（赠送与文字不计），不计入科目与折扣 ---- */
+  function recalcSumRows(){
+    if(!quoteRows) return;
+    var pSum = 0, oSum = 0, pAny = false, oAny = false;
+    quoteRows.forEach(function(r){
+      if(r.kind === 'sum') return;
+      var ps = String(r.price == null ? '' : r.price).trim();
+      var p = parseFloat(ps.replace(/[^\d.\-]/g,''));
+      if(ps !== '' && isFinite(p)){ pSum += p; pAny = true; }
+      var os = String(r.off == null ? '' : r.off).trim();
+      var o = parseFloat(os.replace(/[^\d.\-]/g,''));
+      if(os !== '' && isFinite(o)){ oSum += o; oAny = true; }
+    });
+    quoteRows.forEach(function(r){
+      if(r.kind !== 'sum') return;
+      r.price = pAny ? Math.round(pSum*100)/100 : 0;
+      r.off   = oAny ? Math.round(oSum*100)/100 : '';
+    });
+  }
+  // 只直刷合计行单元格（课程行编辑时不重建表格，避免打断输入）
+  function refreshSumRowDom(){
+    if(!quoteRows) return;
+    $$('#quoteBody tr.k-sum').forEach(function(tr){
+      var i = parseInt(tr.dataset.i, 10);
+      var r = quoteRows[i];
+      if(!r || r.kind !== 'sum') return;
+      var p = tr.querySelector('.qt-price .qcell'), o = tr.querySelector('.qt-off .qcell');
+      if(p) p.textContent = fmtPlain(r.price);
+      if(o) o.textContent = (r.off === '' || r.off == null) ? '' : fmtPlain(r.off);
+    });
+  }
+  function insertSumRow(){
+    quoteRows.push({ name:'合计', price:0, off:'', kind:'sum' });
+    recalcSumRows();
+    renderQuote();
+    scToast('已插入合计行：原价/优惠价分别求和（赠送与文字不计）');
+    var trs = $$('#quoteBody tr.k-sum');
+    var last = trs[trs.length-1];
+    if(last) last.scrollIntoView({ block:'nearest' });
+  }
+
   function renderQuote(){
     var tb = $('#quoteBody');
     if(!tb) return;
+    recalcSumRows();
     var html = '';
     quoteRows.forEach(function(r, i){
       var isGift = quoteKindOf(r.off) === 'gift';
-      var kcls = r.kind==='pub' ? ' k-pub' : r.kind==='unified' ? ' k-unified' : r.kind==='self' ? ' k-self' : r.kind==='gift' ? ' k-gift' : '';
+      var isSum  = r.kind === 'sum';
+      var kcls = isSum ? ' k-sum' : r.kind==='pub' ? ' k-pub' : r.kind==='unified' ? ' k-unified' : r.kind==='self' ? ' k-self' : r.kind==='gift' ? ' k-gift' : '';
+      if(isSum){
+        html += '<tr class="qrow'+kcls+'" data-i="'+i+'" title="合计行：原价/优惠价分别求和（赠送与文字不计），不计入科目与折扣">'+
+          '<td class="qt-drag"></td>'+
+          '<td class="qt-name"><span class="qcell ro">合计</span></td>'+
+          '<td class="qt-price"><span class="qcell ro num">'+fmtPlain(r.price)+'</span></td>'+
+          '<td class="qt-off"><span class="qcell ro num">'+(r.off === '' || r.off == null ? '' : fmtPlain(r.off))+'</span></td>'+
+          '<td class="qt-op"><button class="qdel" type="button" data-del="'+i+'" title="删除该行">×</button></td>'+
+        '</tr>';
+        return;
+      }
       html += '<tr class="qrow'+kcls+(isGift?' qfree':'')+'" data-i="'+i+'" title="'+kindLabel(r.kind || (isGift ? 'gift' : 'unified'))+'">'+
         '<td class="qt-drag"><span class="qgrab" title="按住上下拖动排序" aria-label="拖动排序">'+
           '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">'+
@@ -3596,6 +3666,8 @@
   }
   function updateQuoteTotals(){
     if(!quoteRows) return;
+    recalcSumRows();
+    refreshSumRowDom();
     paintQuoteTotals();
     if(draftReady) scheduleDraftSave();
   }
@@ -3777,17 +3849,10 @@
     if(cp) cp.addEventListener('click', copyQuoteImage);
     bindQuoteFold();
 
-  // 添加行
+  // 插入合计行（原价/优惠价求和）
     var add = $('#quoteAdd');
     if(add) add.addEventListener('click', function(){
-      quoteRows.splice(quoteInsertIndex(), 0, { name:'', price:0, off:'' });
-      render();
-      // 聚焦到最后一行第一格
-      var rows = $('#quoteBody tr');
-      if(rows.length){
-        var last = rows[rows.length-1].querySelector('.qcell');
-        if(last){ last.focus(); }
-      }
+      insertSumRow();
     });
   }
 
