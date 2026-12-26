@@ -257,7 +257,7 @@
   .qtable tr.k-pub td.qt-name{border-left:3px solid #4F46E5}
   .qtable tr.k-unified td.qt-name{border-left:3px solid #0E7490}
   .qtable tr.k-self td.qt-name{border-left:3px solid #B45309}
-  .qtable tr.k-gift td.qt-name{border-left:3px solid #9C968B}
+  /* 赠课行不加左侧色标（默认全是赠课，灰线连成一条像杂线） */
 
   /* ============ 模板预览类型徽标 ============ */
   .pv-k{display:inline-block;margin-right:6px;padding:0 5px;border-radius:5px;
@@ -3890,8 +3890,18 @@
   $('#addCancel').addEventListener('click', closeAdd);
   var addMaskEl = $('#addMask');
   if(addMaskEl){
-    // 点遮罩空白处关闭（pointerdown 同时覆盖鼠标/触屏；从抽屉内按住拖出松手不触发）
-    addMaskEl.addEventListener('pointerdown', function(e){ if(e.target === addMaskEl) closeAdd(); });
+    // 点遮罩空白处关闭：pointerdown / mousedown / click 三重兜底（不同浏览器与输入方式都能触发；closeAdd 幂等）
+    // maskArmed 只在「按下发生在遮罩上」时为真，从抽屉内拖出松手不会误关
+    var maskArmed = false;
+    function maskDown(e){
+      maskArmed = (e.target === addMaskEl);
+      if(maskArmed) closeAdd();
+    }
+    addMaskEl.addEventListener('pointerdown', maskDown);
+    addMaskEl.addEventListener('mousedown', maskDown);
+    addMaskEl.addEventListener('click', function(e){
+      if(e.target === addMaskEl && maskArmed) closeAdd();
+    });
   }
   // Esc 关闭抽屉（确认框/模板弹窗优先）
   document.addEventListener('keydown', function(e){
