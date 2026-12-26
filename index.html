@@ -1310,10 +1310,10 @@
   .qbest-auto:active{transform:translateY(1px) scale(.94)}
   .qbest-auto svg{width:13px;height:13px;display:block}
   .qbest-auto[hidden]{display:none}
-  /* 悬浮提示：鼠标放上显示「恢复自动」，移开消失（右对齐到图标，向左展开，不溢出单元格） */
+  /* 悬浮提示：鼠标放上显示「恢复自动」，移开消失（显示在图标上方：.qtable 有 overflow:hidden 会裁掉下方气泡） */
   .qbest-auto .qba-tip{
-    position:absolute;top:calc(100% + 7px);right:0;
-    transform:translateY(-2px);
+    position:absolute;bottom:calc(100% + 7px);right:0;
+    transform:translateY(2px);
     background:#141416;color:#fff;font-size:11px;font-weight:500;line-height:1;
     padding:5px 9px;border-radius:6px;white-space:nowrap;
     opacity:0;pointer-events:none;transition:opacity .15s var(--ease),transform .15s var(--ease);
