@@ -124,6 +124,7 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
+  html{scrollbar-gutter:stable}   /* 抽屉打开时隐藏滚动条，预留槽位避免整页重排抖动 */
   body{
     font-family:"Inter","SF Pro Text","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
     background:var(--base); color:var(--ink); font-size:14px; line-height:1.6;
@@ -221,8 +222,7 @@
 
   /* ============ 添加课程抽屉（左侧浮层：四周留白 + 圆角 + 投影 + 悬浮） ============ */
   .addmask{position:fixed;inset:0;z-index:300;background:rgba(18,18,22,.42);
-    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
-    opacity:0;transition:opacity .22s var(--ease)}
+    opacity:0;transition:opacity .2s var(--ease)}
   .addmask[hidden]{display:none}
   .addmask.open{opacity:1}
   .adddrawer{position:fixed;left:16px;top:16px;bottom:16px;z-index:301;
@@ -230,15 +230,18 @@
     background:var(--surf);
     border:1px solid var(--line);
     border-radius:20px;
-    box-shadow:0 22px 60px rgba(16,16,20,.24), 0 4px 14px rgba(16,16,20,.08);
-    transform:translateX(calc(-100% - 28px)) scale(.98);
-    transition:transform .28s var(--ease), box-shadow .2s var(--ease);
+    box-shadow:0 14px 36px rgba(16,16,20,.22), 0 2px 8px rgba(16,16,20,.08);
+    /* 只动 transform（合成层属性），不加 scale / backdrop-filter，避免逐帧重绘掉帧 */
+    transform:translate3d(calc(-100% - 28px), 0, 0);
+    will-change:transform;
+    backface-visibility:hidden;
+    transition:transform .26s var(--ease), box-shadow .2s var(--ease);
     display:flex;flex-direction:column;overflow:hidden}
-  .addmask.open .adddrawer{transform:none}
+  .addmask.open .adddrawer{transform:translate3d(0, 0, 0)}
   /* 悬浮：阴影加深 + 轻微上浮 */
   .addmask.open .adddrawer:hover{
-    box-shadow:0 28px 70px rgba(16,16,20,.30), 0 8px 20px rgba(16,16,20,.14);
-    transform:translateY(-2px)}
+    box-shadow:0 20px 48px rgba(16,16,20,.28), 0 4px 12px rgba(16,16,20,.12);
+    transform:translate3d(0, -2px, 0)}
   .addhead{display:flex;align-items:center;justify-content:space-between;gap:10px;
     padding:16px 18px;border-bottom:1px solid var(--line);flex:none}
   .addttl{font-size:15px;font-weight:800;letter-spacing:.01em}
@@ -3888,27 +3891,7 @@
   if(vc0) vc0.addEventListener('click', openAdd);
   $('#addDone').addEventListener('click', commitPending);
   $('#addCancel').addEventListener('click', closeAdd);
-  var addMaskEl = $('#addMask');
-  if(addMaskEl){
-    // 点遮罩空白处关闭：pointerdown / mousedown / click 三重兜底（不同浏览器与输入方式都能触发；closeAdd 幂等）
-    // maskArmed 只在「按下发生在遮罩上」时为真，从抽屉内拖出松手不会误关
-    var maskArmed = false;
-    function maskDown(e){
-      maskArmed = (e.target === addMaskEl);
-      if(maskArmed) closeAdd();
-    }
-    addMaskEl.addEventListener('pointerdown', maskDown);
-    addMaskEl.addEventListener('mousedown', maskDown);
-    addMaskEl.addEventListener('click', function(e){
-      if(e.target === addMaskEl && maskArmed) closeAdd();
-    });
-  }
-  // Esc 关闭抽屉（确认框/模板弹窗优先）
-  document.addEventListener('keydown', function(e){
-    if(e.key !== 'Escape') return;
-    var m = $('#addMask');
-    if(m && !m.hidden) closeAdd();
-  });
+  // 点遮罩 / Esc 都不关闭抽屉：只能点「取消」（或「完成」提交后）关闭
 
   // 抽屉内：三个添加按钮
   $('#addPub').addEventListener('click',  function(){ addPending('pub'); });
