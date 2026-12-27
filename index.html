@@ -206,7 +206,7 @@
   .addrow .sbtn{flex:1 1 120px;justify-content:center}
   /* 抽屉内添加按钮：文字不折行；内边距收窄一点，列表出现滚动条后也放得下三个按钮 */
   .adddrawer .addrow .sbtn{white-space:nowrap;padding-left:10px;padding-right:10px}
-  /* 抽屉添加按钮：按科目类型配色（与报价单行色标一致：统考青 / 自命题橙）
+  /* 抽屉添加按钮：按产品类型配色（与报价单行色标一致：小班课青 / 一对一橙）
      加 .adddrawer 前缀提高特异性，否则压不过主题里的 .sbtn 边框/底色规则 */
   .adddrawer .sbtn.kind-uni{border-color:rgba(14,116,144,.5);color:#0E7490;background:rgba(14,116,144,.08)}
   .adddrawer .sbtn.kind-uni:hover{background:rgba(14,116,144,.16)}
@@ -252,7 +252,7 @@
   .pend-sum{margin-top:12px;padding:9px 12px;border-radius:9px;
     background:var(--accent-soft);border:1px dashed var(--line);
     font-size:12px;color:var(--ink-2);line-height:1.6}
-  /* 抽屉内紧凑：自命题的课时数+单价同行放下 */
+  /* 抽屉内紧凑：一对一的课时数+单价同行放下 */
   #addDrawer .frow.sub{flex-basis:100%}
   #addDrawer .frow.sub .field.wfix{flex:0 0 150px}
   #addDrawer .frow.sub .field.wunit{flex:1 1 100px;max-width:240px}
@@ -2041,7 +2041,7 @@
 
       <div class="quote-foot">
         <button class="qadd" id="quoteAdd" type="button">＋ 添加课程</button>
-        <div class="qf-l">课程名称、原价、优惠价、优惠后最低均可直接点击编辑；赠送课程在优惠价填写「赠送」。正价行的优惠价只展示单科优惠（自命题按课时规则；公共课/统考普通 85折−200、老学员 7 折），手动编辑后不再跟随；多科档位折扣体现在「全科优惠后最低」。总价格由「课程原价」列自动求和，不可修改。</div>
+        <div class="qf-l">课程名称、原价、优惠价、优惠后最低均可直接点击编辑；赠送课程在优惠价填写「赠送」。正价行的优惠价只展示单科优惠（一对一按课时规则；大班课/小班课普通 85折−200、老学员 7 折），手动编辑后不再跟随；多科档位折扣体现在「全科优惠后最低」。总价格由「课程原价」列自动求和，不可修改。</div>
         <div class="qtools">
           <button class="qtool" id="quoteTpl" type="button">模板</button>
           <button class="qtool" id="quoteCopy" type="button">复制为图片</button>
@@ -2071,7 +2071,7 @@
             <div class="ct">计算过程</div>
             <button class="copybtn" id="copyCalc" data-payload="(6980 × 2 + 7980) × 0.75 − 200 = 16255">复制</button>
           </div>
-          <div class="calc-line" id="calcLines">· 公共课 6980 × 2 = 13,960<br>· 统考专业课 7980 × 1 = 7,980<br>· 折扣 3科及以上 · 75折，优惠后减 200<br>· (6980 × 2 + 7980) × 0.75 − 200 = 16,255</div>
+          <div class="calc-line" id="calcLines">· 大班课 6980 × 2 = 13,960<br>· 小班课 7980 × 1 = 7,980<br>· 折扣 3科及以上 · 75折，优惠后减 200<br>· (6980 × 2 + 7980) × 0.75 − 200 = 16,255</div>
           <div class="calc-sum num" id="calcSum">合计：(6980 × 2 + 7980) × 0.75 − 200 = 16255</div>
         </div>
     </div>
@@ -2221,9 +2221,9 @@
       </div>
       <div class="addbody">
         <div class="addrow">
-          <button class="sbtn primary" id="addPub" type="button">＋ 公共课</button>
-          <button class="sbtn kind-uni" id="addUni" type="button">＋ 统考专业课</button>
-          <button class="sbtn kind-self" id="addSelf" type="button">＋ 自命题专业课</button>
+          <button class="sbtn primary" id="addPub" type="button">＋ 大班课</button>
+          <button class="sbtn kind-uni" id="addUni" type="button">＋ 小班课</button>
+          <button class="sbtn kind-self" id="addSelf" type="button">＋ 一对一</button>
         </div>
         <label class="vip-toggle" id="vipBox">
           <input type="checkbox" id="vipChk">
@@ -2233,12 +2233,12 @@
           <span class="vip-label">老学员</span>
         </label>
         <div class="vip-hint" id="vipHint">
-          老学员：公共课与统考专业课<b>统一 7 折</b>（一科及以上同享），<b>¥200 优惠券不可用</b>；自命题专业课仍按原课时规则计算。
+          老学员：大班课与小班课<b>统一 7 折</b>（一科及以上同享），<b>¥200 优惠券不可用</b>；一对一仍按原课时规则计算。
         </div>
         <div id="pendList"></div>
-        <div class="sub-empty" id="pendEmpty">还没有暂存课程。点击上方按钮添加：公共课与统考专业课合并计算折扣档位（1科85折 / 2科8折 / 3科及以上75折），自命题按课时计费、不计入科数。</div>
+        <div class="sub-empty" id="pendEmpty">还没有暂存课程。点击上方按钮添加：大班课与小班课合并计算折扣档位（1科85折 / 2科8折 / 3科及以上75折），一对一按课时计费、不计入科数。</div>
         <div class="pend-sum" id="pendSum"></div>
-        <div class="note">自命题课时口径：1–19 不打折；20–39 C9 92折 / 其他 9折；40+ C9 9折 / 其他 85折。点「完成」后课程进入报价单；点「取消」放弃本次暂存。</div>
+        <div class="note">一对一课时口径：1–19 不打折；20–39 C9 92折 / 其他 9折；40+ C9 9折 / 其他 85折。点「完成」后课程进入报价单；点「取消」放弃本次暂存。</div>
       </div>
     </aside>
   </div>
@@ -2249,7 +2249,7 @@
   "use strict";
 
   /* ================= 状态与常量 ================= */
-  /* 统一科目表：kind = pub(公共课) / unified(统考专业课) / self(自命题专业课)
+  /* 统一科目表：kind = pub(大班课) / unified(小班课) / self(一对一)
      每条科目带 id，报价单里带同样 sid 的行与其双向关联 */
   var state = { vip: false };
 
@@ -2257,10 +2257,10 @@
   var pending = { rows: [], seq: 1 };
 
   var KIND_INFO = {
-    pub:     { label:'公共课',     badge:'公共课', short:'公' },
-    unified: { label:'统考专业课', badge:'统考',   short:'统' },
-    self:    { label:'自命题专业课', badge:'自命题', short:'自' },
-    gift:    { label:'赠课',       badge:'赠课',   short:'赠' }
+    pub:     { label:'大班课', badge:'大班课', short:'大' },
+    unified: { label:'小班课', badge:'小班课', short:'小' },
+    self:    { label:'一对一', badge:'一对一', short:'一' },
+    gift:    { label:'赠课',   badge:'赠课',   short:'赠' }
   };
   function kindLabel(k){ return (KIND_INFO[k] || KIND_INFO.unified).label; }
   function pendDefaultName(r){
@@ -2275,7 +2275,7 @@
     if(r.kind === 'self')    return (TIER_PRICE[r.tier] || 400) * (r.hours || 30);
     return MAJOR_PRICE;
   }
-  function pendSub(r){                         // 暂存行小计（自命题含课时折扣）
+  function pendSub(r){                         // 暂存行小计（一对一含课时折扣）
     if(r.kind === 'self'){
       var dr = selfRate(r.hours || 30, r.tier || 'c985');
       return pendOrigin(r) * dr.r;
@@ -2379,7 +2379,7 @@
     if(n===2) return {r:0.80, label:'2科 · 8折'};
     return {r:0.75, label:'3科及以上 · 75折'};
   }
-  // 老学员：公共课 + 统考专业课一科及以上统一 7 折，且不使用 ¥200 优惠券
+  // 老学员：大班课 + 小班课一科及以上统一 7 折，且不使用 ¥200 优惠券
   var VIP_RATE = 0.70;
   function vipRateInfo(n){
     if(n<=0) return null;
@@ -2402,8 +2402,8 @@
 
   function compute(){
     /* 数据源 = 报价单行：kind(pub/unified/self/gift) + 价格
-       赠课不参与计价；自命题按课时规则单独折扣、不计入科数；
-       其余正价行（公共课/统考/手动添加）每行计 1 科 */
+       赠课不参与计价；一对一按课时规则单独折扣、不计入科数；
+       其余正价行（大班课/小班课/手动添加）每行计 1 科 */
     var pubRows = [], uniRows = [], selfRows = [];
     quoteRows.forEach(function(r){
       if(r.kind === 'gift' || quoteKindOf(r.off) === 'gift') return;
@@ -2453,8 +2453,8 @@
     selfAmount = Math.round(selfAmount*100)/100;
 
     var lines = [];
-    if(pubCount > 0)     lines.push('公共课 ' + aggExpr(pubRows) + ' = ' + fmt(pubAmount));
-    if(unifiedCount > 0) lines.push('统考专业课 ' + aggExpr(uniRows) + ' = ' + fmt(unifiedAmount));
+    if(pubCount > 0)     lines.push('大班课 ' + aggExpr(pubRows) + ' = ' + fmt(pubAmount));
+    if(unifiedCount > 0) lines.push('小班课 ' + aggExpr(uniRows) + ' = ' + fmt(unifiedAmount));
     if(rateInfo && baseAmount > 0){
       lines.push(isVip
         ? '老学员：' + subjectCount + ' 科统一 7 折，¥200 优惠券不可用'
@@ -2462,7 +2462,7 @@
     }
     if(publicExpr) lines.push(publicExpr + ' = ' + fmt(publicPart));
     selfItems.forEach(function(it, idx){
-      lines.push('自命题·' + (it.row.name || '自命题专业课') + '：' + selfTerms[idx] + ' = ' + fmt(it.amount) + '（老学员规则不适用，按原课时规则）');
+      lines.push('一对一·' + (it.row.name || '一对一') + '：' + selfTerms[idx] + ' = ' + fmt(it.amount) + '（老学员规则不适用，按原课时规则）');
     });
     if(!lines.length) lines.push('暂无正价课程（赠课不参与计价）');
 
@@ -3632,8 +3632,8 @@
     updateQuoteTotals();
   }
   /* ---- 优惠价 = 单科优惠（仅 offAuto 行；手动编辑过的行不覆盖） ----
-     公共课/统考：普通 85折 − 200；老学员 7 折（¥200 券不可用）
-     自命题：原价 × 课时规则折扣（与左侧「本项小计」口径一致，不受老学员影响）
+     大班课/小班课：普通 85折 − 200；老学员 7 折（¥200 券不可用）
+     一对一：原价 × 课时规则折扣（与左侧「本项小计」口径一致，不受老学员影响）
      注意：这里只展示「单科」优惠，多科档位折扣（8折/75折）只体现在「全科优惠后最低」里 */
   function refreshAutoOffs(){
     if(!quoteRows) return;
@@ -4746,7 +4746,7 @@
     var curAvg = curTotal/n, nextAvg = nextTotal/(n+1);
     var gain = curAvg - nextAvg;
     var tail = gain > 0 ? '，每科省 ' + yuan(Math.round(gain)) : '';
-    return { html:'再加 1 门公共课（' + yuan(PUBLIC_PRICE) + '）可享 <b>' + next.label + '</b>，单科均价 ' +
+    return { html:'再加 1 门大班课（' + yuan(PUBLIC_PRICE) + '）可享 <b>' + next.label + '</b>，单科均价 ' +
                  yuan(Math.round(curAvg)) + ' → ' + yuan(Math.round(nextAvg)) + tail + '。' };
   }
 
