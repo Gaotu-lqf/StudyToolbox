@@ -204,6 +204,8 @@
   /* 抽屉内复用的添加按钮排 / 空态 */
   .addrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
   .addrow .sbtn{flex:1 1 120px;justify-content:center}
+  /* 抽屉内添加按钮：文字不折行；内边距收窄一点，列表出现滚动条后也放得下三个按钮 */
+  .adddrawer .addrow .sbtn{white-space:nowrap;padding-left:10px;padding-right:10px}
   /* 抽屉添加按钮：按科目类型配色（与报价单行色标一致：统考青 / 自命题橙）
      加 .adddrawer 前缀提高特异性，否则压不过主题里的 .sbtn 边框/底色规则 */
   .adddrawer .sbtn.kind-uni{border-color:rgba(14,116,144,.5);color:#0E7490;background:rgba(14,116,144,.08)}
@@ -246,7 +248,7 @@
     padding:16px 18px;border-bottom:1px solid var(--line);flex:none}
   .addttl{font-size:15px;font-weight:800;letter-spacing:.01em}
   .addacts{display:flex;gap:8px}
-  .addbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 22px}
+  .addbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 22px;scrollbar-gutter:stable}
   .pend-sum{margin-top:12px;padding:9px 12px;border-radius:9px;
     background:var(--accent-soft);border:1px dashed var(--line);
     font-size:12px;color:var(--ink-2);line-height:1.6}
