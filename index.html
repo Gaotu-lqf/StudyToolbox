@@ -2553,7 +2553,7 @@
   }
 
   /* ================= 抽屉暂存列表 ================= */
-  function rowHtml(r){
+  function rowHtml(r, idx){
     var sub = '';
     if(r.kind === 'self'){
       sub = '<div class="field w3"><label class="fl">目标院校层次</label>'+ddHtml('tier', r.tier)+'</div>'+
@@ -2567,7 +2567,7 @@
     return ''+
     '<div class="prow" data-id="'+r.id+'">'+
       '<div class="prow-head">'+
-        '<div class="ttl"><span class="no">'+r.id+'</span>'+KIND_INFO[r.kind].badge+'</div>'+
+        '<div class="ttl"><span class="no">'+(idx+1)+'</span>'+KIND_INFO[r.kind].badge+'</div>'+
         '<button class="del" type="button" data-del="'+r.id+'">删除</button>'+
       '</div>'+
       '<div class="frow">'+
@@ -2582,7 +2582,7 @@
   function renderPend(){
     var box = $('#pendList');
     if(!box) return;
-    box.innerHTML = pending.rows.map(rowHtml).join('');
+    box.innerHTML = pending.rows.map(function(r, i){ return rowHtml(r, i); }).join('');
     var empty = $('#pendEmpty');
     if(empty) empty.style.display = pending.rows.length ? 'none' : '';
     updatePendSub();
