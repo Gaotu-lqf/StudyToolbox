@@ -1382,7 +1382,7 @@
     box-shadow:inset 3px 3px 6px rgba(100,88,66,.30);
     transition:transform .05s linear,box-shadow .05s linear;
   }  /* ---- 品牌素材 ---- */
-  .qh-brand{height:36px;width:auto;display:block;object-fit:contain}
+  .qh-brand{height:48px;width:auto;display:block;object-fit:contain}
   .qh-logo,.qh-slogan{display:none}
   .brand-values{
     display:flex;align-items:center;gap:7px;flex-wrap:wrap;
@@ -1642,7 +1642,7 @@
   .quote-title:hover{background:#F7F7F8}
   .quote-title:focus{background:#fff;box-shadow:0 0 0 2px rgba(232,53,47,.16)}
   .quote-title:empty::before{color:#8A8F98}
-  .qh-brand{height:36px}
+  .qh-brand{height:48px}
   .qtable{
     background:#fff;box-shadow:none;border:1px solid #E7E7E9;border-radius:12px;
   }
@@ -1975,7 +1975,7 @@
     .quote-head{flex-wrap:wrap;gap:4px}
     .quote-head .qh-c{flex:1 1 100%;min-width:0;order:3}
     .quote-head .qh-l{flex:none}
-    .qh-brand{height:24px}
+    .qh-brand{height:32px}
   }
 </style>
 </head><body><svg class="lg-svg" aria-hidden="true" focusable="false">
@@ -3069,7 +3069,7 @@
     ctx.fillText('MAKE LEARNING BETTER', padX, 22);
     // 右上角 logo（内嵌图片）
     if(brandLogoImg && brandLogoImg.complete && brandLogoImg.naturalWidth){
-      var lw = 92, lh = lw / (brandLogoImg.naturalWidth / brandLogoImg.naturalHeight);
+      var lw = 124, lh = lw / (brandLogoImg.naturalWidth / brandLogoImg.naturalHeight);
       ctx.drawImage(brandLogoImg, W - padX - lw, 6, lw, lh);
     } else {
       ctx.textAlign = 'right';
