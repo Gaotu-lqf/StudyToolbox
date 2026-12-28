@@ -1616,6 +1616,19 @@
     100%{box-shadow:inset 0 0 0 2px rgba(232,53,47,0)}
   }
   .qtable tr.qrow.qlanded{animation:qflash .5s var(--ease)}
+  /* 套用模板后的整单落位反馈：卡片外圈光晕 + 表格行依次滑入，让「已套用」一眼可见 */
+  @keyframes qcardApplied{
+    0%{box-shadow:0 0 0 0 rgba(232,53,47,.55),0 16px 38px rgba(232,53,47,.22)}
+    16%{box-shadow:0 0 0 5px rgba(232,53,47,.42),0 16px 38px rgba(232,53,47,.20)}
+    100%{box-shadow:0 0 0 0 rgba(232,53,47,0),0 0 0 0 rgba(232,53,47,0)}
+  }
+  @keyframes qrowApplied{
+    from{opacity:0;transform:translateY(9px)}
+    to{opacity:1;transform:none}
+  }
+  #quoteCard{scroll-margin-top:16px}
+  #quoteCard.qapplied{animation:qcardApplied 1.15s var(--ease)}
+  #quoteCard.qapplied .qtable tr.qrow{animation:qrowApplied .38s var(--ease) both}
 
   /* ============================================================
      报价单固定为「简约现代」风格
@@ -3446,6 +3459,26 @@
     if(inp) inp.value = '';
   }
 
+  // 套用模板后的整单落位反馈：卡片外圈光晕 + 行依次滑入；卡片不在视口内时先滚到可见处
+  function flashQuoteApplied(){
+    var card = $('#quoteCard');
+    if(!card) return;
+    var r = card.getBoundingClientRect();
+    var needScroll = r.top < 0 || r.top > window.innerHeight * 0.55;
+    if(needScroll){ try{ card.scrollIntoView({behavior:'smooth', block:'start'}); }catch(err){} }
+    var start = function(){
+      card.classList.remove('qapplied');
+      void card.offsetWidth;                     // 强制回流，保证动画可重播
+      $$('#quoteBody tr.qrow').forEach(function(tr, i){
+        tr.style.animationDelay = Math.min(i * 40, 480) + 'ms';
+      });
+      card.classList.add('qapplied');
+      clearTimeout(flashQuoteApplied._t);
+      flashQuoteApplied._t = setTimeout(function(){ card.classList.remove('qapplied'); }, 1500);
+    };
+    if(needScroll) setTimeout(start, 320); else start();
+  }
+
   // 套用模板 -> 覆盖当前报价单（行内科目类型一并恢复，优惠总价按当前口径重算）
   function applyQuoteTpl(i){
     var t = quoteTpls[i];
@@ -3462,6 +3495,7 @@
     renderQuote();
     render();
     closeTplDlg();
+    flashQuoteApplied();
     scToast('已套用模板「' + t.name + '」');
   }
   function renameQuoteTpl(i){
