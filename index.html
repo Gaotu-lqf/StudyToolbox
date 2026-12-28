@@ -161,7 +161,7 @@
 
   /* 分段开关：带滑块（等宽三段，滑块位置由 CSS 变量驱动，无需测量） */
   .tabs{
-    --tabn:3;
+    --tabn:4;
     position:relative;display:flex;gap:0;background:var(--base);padding:4px;border-radius:13px;flex:none;
     box-shadow:var(--sink-sm);
   }
@@ -175,12 +175,14 @@
   }
   .tabs[data-i="1"] .knob{transform:translateX(100%)}
   .tabs[data-i="2"] .knob{transform:translateX(200%)}
+  .tabs[data-i="3"] .knob{transform:translateX(300%)}
   .tab{
     position:relative;z-index:1;border:none;background:transparent;color:var(--ink-2);
     padding:8px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;
-    font-family:inherit;transition:color .2s var(--ease);white-space:nowrap;flex:1 1 0;text-align:center;
+    font-family:inherit;transition:color .2s var(--ease);white-space:nowrap;flex:1 1 0;min-width:0;text-align:center;
   }
   .tab:hover{color:var(--ink)}
+  .tab-ext{text-decoration:none}
   .tab.active{color:var(--accent-2)}
   .tab:active{transform:translateY(1px)}
 
@@ -1985,6 +1987,7 @@
         <button class="tab active" data-tab="t1">课程报价</button>
         <button class="tab" data-tab="t2">表格求和</button>
         <button class="tab" data-tab="t3">分数拆解</button>
+        <a class="tab tab-ext" href="https://bdt6u4wp.qwenwork.host/" title="倒计时">倒计时</a>
       </div>
     </div>
   </div>
@@ -4085,6 +4088,7 @@
   }
   $$('.tab').forEach(function(t){
     t.addEventListener('click', function(){
+      if(!t.dataset.tab) return;            // 外链功能（倒计时）：直接跳转，不切换面板
       $$('.tab').forEach(function(x){ x.classList.remove('active'); });
       t.classList.add('active');
       var tabs = $('#tabs');
