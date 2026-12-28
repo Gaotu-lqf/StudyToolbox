@@ -234,6 +234,14 @@
   .sheetwrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
   .head-acts{display:flex;align-items:center;gap:10px;flex:none;margin:12px 0 0}
   #openAdd.big{padding:11px 26px;font-size:15px;border-radius:11px}
+  /* 「添加课程」主按钮：橙红渐变，与页面靛蓝主色拉开对比，更显眼 */
+  #openAdd.big{
+    background:linear-gradient(180deg,#F25C19,#D92D20);
+    color:#fff;border-color:transparent;
+    box-shadow:0 4px 14px rgba(217,45,32,.34);
+  }
+  #openAdd.big:hover{background:linear-gradient(180deg,#F86A26,#E23526);box-shadow:0 8px 22px rgba(217,45,32,.42)}
+  #openAdd.big:active,#openAdd.big.press-hold{box-shadow:var(--mo-press-glow)}
   #vipChip{cursor:pointer}
 
   /* ============ 添加课程抽屉（左侧浮层：四周留白 + 圆角 + 投影 + 悬浮） ============ */
