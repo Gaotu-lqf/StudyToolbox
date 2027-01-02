@@ -2213,7 +2213,7 @@
     <div class="sc-subs cols-2" id="scSubs"><div class="sc-card"><div class="sc-top"><span class="sc-name" title="双击可重命名">思想政治理论</span><span class="sc-full">满分 100</span></div><div class="sc-mid"><input type="number" class="sc-score" min="0" max="100" step="1"><span class="sc-unit">分</span><span class="sc-meta"><b>68.0%</b>距满分 32 分</span><button type="button" class="sc-lock" title="点击锁定">🔓</button></div><div class="sc-bar"><div class="sc-fill" style="width: 68%; background: linear-gradient(90deg, rgb(156, 197, 99), rgb(122, 171, 54));"></div></div></div><div class="sc-card"><div class="sc-top"><span class="sc-name" title="双击可重命名">外国语</span><span class="sc-full">满分 100</span></div><div class="sc-mid"><input type="number" class="sc-score" min="0" max="100" step="1"><span class="sc-unit">分</span><span class="sc-meta"><b>80.0%</b>距满分 20 分</span><button type="button" class="sc-lock" title="点击锁定">🔓</button></div><div class="sc-bar"><div class="sc-fill" style="width: 80%; background: linear-gradient(90deg, rgb(131, 197, 99), rgb(93, 171, 54));"></div></div></div><div class="sc-card"><div class="sc-top"><span class="sc-name" title="双击可重命名">数学</span><span class="sc-full">满分 150</span></div><div class="sc-mid"><input type="number" class="sc-score" min="0" max="150" step="1"><span class="sc-unit">分</span><span class="sc-meta"><b>74.0%</b>距满分 39 分</span><button type="button" class="sc-lock" title="点击锁定">🔓</button></div><div class="sc-bar"><div class="sc-fill" style="width: 74%; background: linear-gradient(90deg, rgb(143, 197, 99), rgb(106, 171, 54));"></div></div></div><div class="sc-card"><div class="sc-top"><span class="sc-name" title="双击可重命名">专业课</span><span class="sc-full">满分 150</span></div><div class="sc-mid"><input type="number" class="sc-score" min="0" max="150" step="1"><span class="sc-unit">分</span><span class="sc-meta"><b>80.7%</b>距满分 29 分</span><button type="button" class="sc-lock" title="点击锁定">🔓</button></div><div class="sc-bar"><div class="sc-fill" style="width: 80.6667%; background: linear-gradient(90deg, rgb(130, 197, 99), rgb(91, 171, 54));"></div></div></div></div>
 
     <div class="note sc-note" style="margin-top:12px;padding:8px 12px">
-      双击科目名可重命名 · 改分数即锁定该科，其余自动重分配 · 点锁可解锁
+      双击科目名可重命名 · 改分数后按回车或点别处生效，该科自动锁定，其余按比例重分配 · 点锁可解锁
     </div>
   </section>
 
@@ -4501,48 +4501,78 @@
     });
   }
 
-  // 随机生成：围绕目标得分率抖动，再校正到目标总分
+  // 随机生成：只重排未锁定的科目（锁定科目保持不动），围绕目标得分率抖动后校正到目标总分
   function scGenerate(){
     var subs = sc.subs;
-    var fullSum = subs.reduce(function(a,s){ return a + s.full; }, 0);
-    var total = Math.min(sc.total, fullSum);
-    var targetRate = fullSum ? total / fullSum : 0;
-    var vals = subs.map(function(s){
+    var lockedSum = 0, freeIdx = [], freeFull = 0, i;
+    subs.forEach(function(s, idx){
+      if(s.locked) lockedSum += s.value;
+      else { freeIdx.push(idx); freeFull += s.full; }
+    });
+    if(!freeIdx.length){ scToast('全部科目已锁定，未改动'); return; }
+    var rem = sc.total - lockedSum, clamped = false;
+    if(rem < 0){ rem = 0; clamped = true; }
+    if(rem > freeFull){ rem = freeFull; clamped = true; }
+    var targetRate = freeFull ? rem / freeFull : 0;
+    var vals = freeIdx.map(function(idx){
+      var s = subs[idx];
       var noise = (Math.random() - 0.5) * 0.20;
       var r = Math.min(Math.max(targetRate + noise, s.min), s.max);
       return r * s.full;
     });
     for(var k = 0; k < 600; k++){
       var S = vals.reduce(function(a,b){ return a+b; }, 0);
-      var diff = total - S;
+      var diff = rem - S;
       if(Math.abs(diff) < 0.01) break;
       var idxs = [];
-      for(var i = 0; i < vals.length; i++){
-        if(diff > 0){ if(vals[i] < subs[i].full - 1e-9) idxs.push(i); }
-        else { if(vals[i] > 1e-9) idxs.push(i); }
+      for(var j = 0; j < vals.length; j++){
+        var fj = freeIdx[j];
+        if(diff > 0){ if(vals[j] < subs[fj].full - 1e-9) idxs.push(j); }
+        else { if(vals[j] > 1e-9) idxs.push(j); }
       }
       if(!idxs.length) break;
-      var caps = idxs.map(function(i){ return diff > 0 ? subs[i].full - vals[i] : vals[i]; });
+      var caps = idxs.map(function(j){ return diff > 0 ? subs[freeIdx[j]].full - vals[j] : vals[j]; });
       var capSum = caps.reduce(function(a,b){ return a+b; }, 0);
       var step = Math.min(Math.abs(diff), capSum), sign = Math.sign(diff);
-      idxs.forEach(function(i, j){ vals[i] += sign * step * caps[j] / capSum; });
+      idxs.forEach(function(j, q){ vals[j] += sign * step * caps[q] / capSum; });
     }
     vals = vals.map(function(v){ return Math.round(v); });
-    var d = Math.round(total) - vals.reduce(function(a,b){ return a+b; }, 0), guard = 0;
+    var d = Math.round(rem) - vals.reduce(function(a,b){ return a+b; }, 0), guard = 0;
     while(d !== 0 && guard++ < 6000){
       var changed = false;
-      for(var i2 = 0; i2 < vals.length && d !== 0; i2++){
-        if(d > 0 && vals[i2] < subs[i2].full){ vals[i2]++; d--; changed = true; }
-        else if(d < 0 && vals[i2] > 0){ vals[i2]--; d++; changed = true; }
+      for(var m = 0; m < vals.length && d !== 0; m++){
+        var fm = freeIdx[m];
+        if(d > 0 && vals[m] < subs[fm].full){ vals[m]++; d--; changed = true; }
+        else if(d < 0 && vals[m] > 0){ vals[m]--; d++; changed = true; }
       }
       if(!changed) break;
     }
-    subs.forEach(function(s, i){ s.value = vals[i]; s.locked = false; });
-    if(vals.reduce(function(a,b){ return a+b; }, 0) !== sc.total){
-      scToast('目标总分超出该组合的合理范围，已按上限生成');
+    freeIdx.forEach(function(idx, n){ subs[idx].value = vals[n]; });
+    var sum = subs.reduce(function(a,s){ return a + s.value; }, 0);
+    if(sum !== sc.total){
+      scToast(clamped ? '锁定科目合计与目标总分对不上，已按可行范围生成' : '目标总分超出该组合的合理范围，已按上限生成');
     }
   }
 
+  // 目标总分变化：保留锁定科目，未锁定科目按现有比例重分配（放不下/不够时夹到边界，差额由提示条显示）
+  function scRebalance(){
+    var subs = sc.subs, lockedSum = 0, freeIdx = [], freeFull = 0;
+    subs.forEach(function(s, idx){
+      if(s.locked) lockedSum += s.value;
+      else { freeIdx.push(idx); freeFull += s.full; }
+    });
+    if(!freeIdx.length) return false;
+    var rem = sc.total - lockedSum;
+    if(rem < 0 || rem > freeFull){
+      freeIdx.forEach(function(idx){ subs[idx].value = rem < 0 ? 0 : subs[idx].full; });
+      return false;
+    }
+    var weights = freeIdx.map(function(idx){ return Math.max(subs[idx].value, subs[idx].full * 0.25); });
+    var fulls = freeIdx.map(function(idx){ return subs[idx].full; });
+    var vals = scDistribute(rem, fulls, weights);
+    freeIdx.forEach(function(idx, k){ subs[idx].value = vals[k]; });
+    return true;
+  }
   // 全部解锁后重新分配
   function scRedistributeAll(){
     var lockedSum = sc.subs.filter(function(s){ return s.locked; })
@@ -4587,6 +4617,22 @@
     }
     scUpdate();
   }
+  // 提交分数输入：回车 / change / 失焦时调用。越界先夹回并提示；值没变则不锁定、不重排。
+  function scCommitInput(i, input){
+    var raw = input.value;
+    if(raw === '' || isNaN(Number(raw))) return false;
+    var s = sc.subs[i];
+    var typed = Math.round(Number(raw));
+    var v = Math.max(0, Math.min(s.full, typed));
+    if(v !== typed){
+      input.value = v;
+      scToast(typed > s.full ? '分数不能超过满分 ' + s.full + '，已修正为 ' + v : '分数不能为负，已修正为 ' + v);
+    }
+    if(v === s.value) return true;
+    scHandleInput(i, String(v));
+    return true;
+  }
+
   function scToggleLock(i){
     var s = sc.subs[i];
     if(s.locked){
@@ -4669,9 +4715,14 @@
       card.appendChild(top); card.appendChild(mid); card.appendChild(bar); card.appendChild(foot);
       wrap.appendChild(card);
 
-      input.addEventListener('input', function(){ scHandleInput(i, input.value); });
+      /* 分数提交：回车或失焦时生效，输入过程中不重排其他科目 */
+      input.addEventListener('change', function(){ scCommitInput(i, input); });
+      input.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){ e.preventDefault(); scCommitInput(i, input); input.blur(); }
+      });
       input.addEventListener('blur', function(){
-        if(input.value === '' || isNaN(Number(input.value))) input.value = sc.subs[i].value;
+        scCommitInput(i, input);
+        input.value = sc.subs[i].value;   /* 失焦后显示值始终与实际值一致 */
       });
       lock.addEventListener('click', function(){ scToggleLock(i); });
       nameEl.addEventListener('dblclick', function(){ scStartRename(i, nameEl); });
@@ -4736,7 +4787,9 @@
       b.addEventListener('click', function(){
         $('#scTotal').value = v;
         sc.total = v;
-        scGenerate(); scUpdate();
+        if(!sc.subs.some(function(s){ return !s.locked; })) scToast('全部科目已锁定，请先解锁再改总分');
+        else scRebalance();
+        scUpdate();
       });
       wrap.appendChild(b);
     });
@@ -5026,7 +5079,9 @@
       if(v > fullSum){ v = fullSum; scToast('该科目组合满分为 ' + fullSum + ' 分'); }
       sc.total = v;
       $('#scTotal').value = v;
-      scGenerate(); scUpdate(); scSyncChips();
+      if(!sc.subs.some(function(s){ return !s.locked; })) scToast('全部科目已锁定，请先解锁再改总分');
+      else scRebalance();
+      scUpdate(); scSyncChips();
     });
     $('#scGen').addEventListener('click', function(){ scGenerate(); scUpdate(); });
     $('#scUnlock').addEventListener('click', function(){
