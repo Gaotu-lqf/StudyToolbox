@@ -4768,129 +4768,232 @@
     ctx.arcTo(x, y, x+w, y, r);
     ctx.closePath();
   }
+  /* ---- 导出图片：按界面当前样式重绘（配色读 CSS 变量/实际元素，结构与 .sc-stat / .sc-card 一致） ---- */
+  function scCssVar(name, fb){
+    var v = '';
+    try{ v = getComputedStyle(document.documentElement).getPropertyValue(name); }catch(e){}
+    v = (v || '').trim();
+    return v || fb;
+  }
+  function scCs(el, prop, fb){
+    if(!el) return fb;
+    var v = '';
+    try{ v = getComputedStyle(el)[prop]; }catch(e){}
+    return v || fb;
+  }
+  function scRateStops(rate){
+    var r = Math.max(0, Math.min(1, rate));
+    var hue = Math.round(r * 125);
+    return ['hsl(' + hue + ',46%,58%)', 'hsl(' + hue + ',52%,44%)'];
+  }
   function scExportImage(){
     try{
-      var n = sc.subs.length;
-      var cols = (n === 4 || n === 3) ? n : (n === 2 ? 2 : 1);
+      var subs = sc.subs, n = subs.length;
+      var cols = (n === 4 || n === 2) ? 2 : (n === 3 ? 3 : 1);
       var rows = Math.ceil(n / cols);
-      var W = 760, padX = 24, padTop = 22, padBottom = 22;
-      var titleH = 40, summaryH = 54, gapY = 10, cardH = 96, cardGap = 10;
+      var W = 760, padX = 24, padTop = 24, padBottom = 24, gap = 12;
+      var headH = 52, statH = 38, cardH = 125;
       var FONT = '"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif';
+      var EMOJI = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",' + FONT;
       var contentW = W - padX*2;
-      var cardW = cols === 1 ? contentW : (contentW - cardGap*(cols-1))/cols;
-      var contentH = titleH + gapY + summaryH + gapY + rows*cardH + (rows-1)*cardGap;
+      var cardW = (contentW - gap*(cols-1)) / cols;
+      var contentH = headH + 10 + statH + 14 + rows*cardH + (rows-1)*gap;
       var H = padTop + contentH + padBottom;
       var dpr = 2;
       var canvas = document.createElement('canvas');
-      canvas.width = W*dpr; canvas.height = H*dpr;
+      canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
       var ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
 
-      var bgGrad = ctx.createLinearGradient(0,0,W,H);
-      bgGrad.addColorStop(0,'#F3EFE6');
-      bgGrad.addColorStop(1,'#E9E3D6');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0,0,W,H);
+      /* 配色：跟随当前主题 */
+      var C = {
+        page:    scCssVar('--base', '#F7F7F8'),
+        surf:    scCssVar('--surf', '#FFFFFF'),
+        line:    scCssVar('--line', '#E7E7E9'),
+        edge:    scCssVar('--edge', '#E7E7E9'),
+        track:   scCssVar('--edge-2', '#EBEBED'),
+        ink3:    scCssVar('--ink-3', '#666A73'),
+        locked:  scCssVar('--locked-bg', '#FAFAFB'),
+        gapBg:   scCssVar('--diff-bg', '#FFF8ED'),
+        gapBd:   scCssVar('--diff-bd', '#F2DCB8'),
+        gapInk:  scCssVar('--diff-ink', '#8A5A18'),
+        overBg:  scCssVar('--diff-over-bg', '#FDF1F0'),
+        overBd:  scCssVar('--diff-over-bd', '#EFC9C5'),
+        overInk: scCssVar('--diff-over-ink', '#9A3A32')
+      };
+      C.nameInk  = scCs($('#scSubs .sc-name'), 'color', '#16181D');
+      C.scoreInk = scCs($('#scSubs .sc-score'), 'color', '#4F46E5');
+      C.lockInk  = scCs($('#scSubs .sc-lock'), 'color', '#8A8F98');
+      C.footB    = scCs($('#scSubs .sc-foot b'), 'color', '#4F46E5');
+      var st1 = $('#t3 .sc-stat.stat-accent-1'), st2 = $('#t3 .sc-stat.stat-accent-2');
+      C.accent1 = (st1 && (getComputedStyle(st1).getPropertyValue('--st-accent') || '').trim()) || '#4F46E5';
+      C.accent2 = (st2 && (getComputedStyle(st2).getPropertyValue('--st-accent') || '').trim()) || '#0D9488';
+      var h1El = $('#t3 .pagehead h1');
+      var h1Stops = (scCs(h1El, 'backgroundImage', '').match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]+\)/g) || []).slice(0, 3);
+      if(h1Stops.length < 2) h1Stops = ['#4F46E5', '#7C3AED', '#0D9488'];
+      var titleStr = (h1El && h1El.textContent.trim()) || '分数拆解';
+
+      /* 页面底色 */
+      ctx.fillStyle = C.page;
+      ctx.fillRect(0, 0, W, H);
 
       var y = padTop;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-      ctx.font = '700 21px ' + FONT;
-      var tg = ctx.createLinearGradient(W/2-150,0,W/2+150,0);
-      tg.addColorStop(0,'#4C6B5D');
-      tg.addColorStop(.6,'#3E5A4E');
-      tg.addColorStop(1,'#2B4137');
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+
+      /* 头部：标题（渐变字）+ 右上角 SCORE SPLIT + 科目组合 */
+      ctx.font = '700 24px ' + FONT;
+      var tw = ctx.measureText(titleStr).width;
+      var tg = ctx.createLinearGradient(padX, 0, padX + tw, 0);
+      tg.addColorStop(0, h1Stops[0]);
+      if(h1Stops.length > 2){ tg.addColorStop(0.6, h1Stops[1]); tg.addColorStop(1, h1Stops[2]); }
+      else tg.addColorStop(1, h1Stops[1]);
       ctx.fillStyle = tg;
-      ctx.fillText('考研目标分数拆解', W/2, y+27);
-      y += titleH + gapY;
+      ctx.fillText(titleStr, padX, y + 24);
 
-      var sum = sc.subs.reduce(function(a,s){ return a+s.value; }, 0);
-      var fullSum = sc.subs.reduce(function(a,s){ return a+s.full; }, 0);
+      var silkStr = 'SCORE SPLIT', silkPadX = 11, silkH = 22;
+      ctx.font = '700 10.5px ' + FONT;
+      try{ ctx.letterSpacing = '1.68px'; }catch(e){}
+      var silkW = ctx.measureText(silkStr).width + silkPadX*2;
+      var silkX = padX + contentW - silkW, silkY = y + 4;
+      scPathRoundRect(ctx, silkX, silkY, silkW, silkH, 7);
+      ctx.fillStyle = C.surf; ctx.fill();
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = C.ink3; ctx.textBaseline = 'middle';
+      ctx.fillText(silkStr, silkX + silkPadX, silkY + silkH/2 + 0.5);
+      try{ ctx.letterSpacing = '0px'; }catch(e){}
+      ctx.textBaseline = 'alphabetic';
+
+      ctx.font = '400 13px ' + FONT;
+      ctx.fillStyle = C.ink3;
+      ctx.fillText(SC_TPL[sc.tpl] ? SC_TPL[sc.tpl].label : '', padX, y + 24 + 6 + 14);
+      y += headH + 10;
+
+      /* 统计条：目标总分 / 整体得分率（+ 合计缺口） */
+      var sum = subs.reduce(function(a,s){ return a+s.value; }, 0);
+      var fullSum = subs.reduce(function(a,s){ return a+s.full; }, 0);
       var rate = fullSum ? sum/fullSum : 0;
-      var sumW = (contentW - cardGap)/2;
-
-      function drawSumBlock(x, yy, w, h, label, val, valColor, c1, c2){
-        scPathRoundRect(ctx, x, yy, w, h, 13);
-        ctx.fillStyle = '#FBF8F1';
-        ctx.fill();
-        ctx.strokeStyle = '#D8D0C0';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        var g = ctx.createLinearGradient(0, yy, 0, yy+h);
-        g.addColorStop(0,c1); g.addColorStop(1,c2);
-        ctx.fillStyle = g;
-        scPathRoundRect(ctx, x, yy+11, 4, h-22, 2);
-        ctx.fill();
-        ctx.textAlign = 'left';
-        ctx.font = '600 11.5px ' + FONT;
-        ctx.fillStyle = '#8D857A';
-        ctx.fillText(label, x+18, yy+22);
-        ctx.font = '800 22px ' + FONT;
-        ctx.fillStyle = valColor;
-        ctx.fillText(val, x+18, yy+h-14);
+      var diff = sc.total - sum;
+      var statGap = 9, gapText = null, gapW = 0;
+      if(diff !== 0){
+        gapText = diff < 0 ? '当前合计多 ' + (-diff) + ' 分' : '当前合计少 ' + diff + ' 分';
+        ctx.font = '700 12px ' + FONT;
+        gapW = ctx.measureText(gapText).width + 26;
       }
-      drawSumBlock(padX, y, sumW, summaryH, '目标总分', String(sc.total), '#3E5A4E', '#5A7D6E', '#3E5A4E');
-      drawSumBlock(padX+sumW+cardGap, y, sumW, summaryH, '整体得分率', (rate*100).toFixed(1)+'%', '#B4552D', '#D89A50', '#B4552D');
-      y += summaryH + gapY;
+      var statW = (contentW - statGap*(gapText ? 2 : 1) - gapW) / 2;
+      function drawStat(x, yy, w, h, label, val, accent){
+        scPathRoundRect(ctx, x, yy, w, h, 11);
+        ctx.fillStyle = C.surf; ctx.fill();
+        ctx.strokeStyle = C.edge; ctx.lineWidth = 1; ctx.stroke();
+        scPathRoundRect(ctx, x, yy + 8, 3.5, h - 16, 1.75);
+        ctx.fillStyle = accent; ctx.fill();
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.font = '600 11px ' + FONT;
+        ctx.fillStyle = C.ink3;
+        ctx.fillText(label, x + 15, yy + h - 12);
+        var lw = ctx.measureText(label).width;
+        ctx.font = '800 19px ' + FONT;
+        ctx.fillStyle = accent;
+        ctx.fillText(val, x + 15 + lw + 8, yy + h - 11);
+      }
+      drawStat(padX, y, statW, statH, '目标总分', String(sc.total), C.accent1);
+      drawStat(padX + statW + statGap, y, statW, statH, '整体得分率', (rate*100).toFixed(1) + '%', C.accent2);
+      if(gapText){
+        var gx = padX + (statW + statGap)*2;
+        scPathRoundRect(ctx, gx, y, gapW, statH, 11);
+        ctx.fillStyle = diff < 0 ? C.overBg : C.gapBg; ctx.fill();
+        ctx.strokeStyle = diff < 0 ? C.overBd : C.gapBd; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.font = '700 12px ' + FONT;
+        ctx.fillStyle = diff < 0 ? C.overInk : C.gapInk;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(gapText, gx + gapW/2, y + statH/2 + 0.5);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      }
+      y += statH + 14;
 
+      /* 科目卡片 */
       function drawCard(x, yy, w, h, s){
-        scPathRoundRect(ctx, x, yy, w, h, 12);
-        ctx.fillStyle = s.locked ? '#F1F4EF' : '#FBF8F1';
-        ctx.fill();
-        ctx.strokeStyle = s.locked ? '#9FB3A8' : '#D8D0C0';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+        scPathRoundRect(ctx, x, yy, w, h, 13);
+        ctx.fillStyle = s.locked ? C.locked : C.surf; ctx.fill();
+        ctx.strokeStyle = C.edge; ctx.lineWidth = 1; ctx.stroke();
         var p = 13;
         ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        /* 顶部：科目名 + 满分 */
+        ctx.font = '600 10.5px ' + FONT;
+        var fullStr = '满分 ' + s.full;
+        var fullW = ctx.measureText(fullStr).width;
         ctx.font = '700 13px ' + FONT;
-        ctx.fillStyle = '#2A2622';
+        var maxNameW = w - p*2 - fullW - 7;
         var name = s.name;
-        var maxNameW = w - p*2 - 52;
-        while(ctx.measureText(name).width > maxNameW && name.length > 1) name = name.slice(0,-1);
-        if(name !== s.name) name = name.slice(0,-1) + '…';
-        ctx.fillText(name, x+p, yy+23);
+        if(ctx.measureText(name).width > maxNameW){
+          while(name.length > 1 && ctx.measureText(name + '…').width > maxNameW) name = name.slice(0, -1);
+          name = name + '…';
+        }
+        ctx.fillStyle = C.nameInk;
+        ctx.fillText(name, x + p, yy + 26);
         ctx.textAlign = 'right';
         ctx.font = '600 10.5px ' + FONT;
-        ctx.fillStyle = '#8D857A';
-        ctx.fillText('/' + s.full, x+w-p, yy+23);
-        var r = s.full ? s.value/s.full : 0;
-        var valStr = String(s.value);
-        ctx.textAlign = 'left';
-        ctx.font = '800 24px ' + FONT;
-        ctx.fillStyle = '#3E5A4E';
-        ctx.fillText(valStr, x+p, yy+56);
-        var scoreW = ctx.measureText(valStr).width;
+        ctx.fillStyle = C.ink3;
+        ctx.fillText(fullStr, x + w - p, yy + 26);
+        /* 中部：分数框 + 分 + 锁 */
+        var midY = yy + 39, midH = 36, boxW = 70;
+        scPathRoundRect(ctx, x + p, midY, boxW, midH, 9);
+        ctx.fillStyle = C.surf; ctx.fill();
+        ctx.strokeStyle = C.edge; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.font = '800 19px ' + FONT;
+        ctx.fillStyle = C.scoreInk;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(s.value), x + p + boxW/2, midY + midH/2 + 1);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
         ctx.font = '600 11px ' + FONT;
-        ctx.fillStyle = '#8D857A';
-        ctx.fillText('分', x+p+scoreW+4, yy+56);
-        // 右上角得分率
-        ctx.textAlign = 'right';
-        ctx.font = '700 12.5px ' + FONT;
-        ctx.fillStyle = '#3E5A4E';
-        ctx.fillText((r*100).toFixed(1)+'%', x+w-p, yy+56);
-        var barY = yy+68, barH = 5, barW = w-p*2;
-        scPathRoundRect(ctx, x+p, barY, barW, barH, 3);
-        ctx.fillStyle = '#E4DCCE';
-        ctx.fill();
-        var hue = Math.round(Math.max(0,Math.min(1,r))*125);
-        var fw = barW*Math.min(r,1);
-        if(fw > 0.5){
-          scPathRoundRect(ctx, x+p, barY, fw, barH, 3);
-          var fg = ctx.createLinearGradient(x+p,0,x+p+fw,0);
-          fg.addColorStop(0,'hsl('+hue+' 46% 58%)');
-          fg.addColorStop(1,'hsl('+hue+' 52% 44%)');
-          ctx.fillStyle = fg;
-          ctx.fill();
+        ctx.fillStyle = C.ink3;
+        ctx.fillText('分', x + p + boxW + 7, midY + midH/2 + 4);
+        var lk = 28, lkX = x + w - p - lk, lkY = midY + (midH - lk)/2;
+        scPathRoundRect(ctx, lkX, lkY, lk, lk, 8);
+        if(s.locked){
+          var lg = ctx.createLinearGradient(0, lkY, 0, lkY + lk);
+          lg.addColorStop(0, '#6366F1'); lg.addColorStop(1, '#4F46E5');
+          ctx.fillStyle = lg; ctx.fill();
+        }else{
+          ctx.fillStyle = C.surf; ctx.fill();
+          ctx.strokeStyle = C.edge; ctx.lineWidth = 1; ctx.stroke();
         }
-        ctx.font = '600 10px ' + FONT;
-        ctx.fillStyle = '#8D857A';
+        ctx.font = '12px ' + EMOJI;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = s.locked ? '#FFFFFF' : C.lockInk;
+        ctx.fillText(s.locked ? '🔒' : '🔓', lkX + lk/2, lkY + lk/2 + 1);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        /* 进度条 */
+        var barY = midY + midH + 10, barH = 6, barW = w - p*2;
+        var r = s.full ? s.value / s.full : 0;
+        scPathRoundRect(ctx, x + p, barY, barW, barH, 3);
+        ctx.fillStyle = C.track; ctx.fill();
+        var fw = barW * Math.min(r, 1);
+        if(fw > 0.5){
+          var st = scRateStops(r);
+          var fg = ctx.createLinearGradient(x + p, 0, x + p + fw, 0);
+          fg.addColorStop(0, st[0]); fg.addColorStop(1, st[1]);
+          scPathRoundRect(ctx, x + p, barY, fw, barH, 3);
+          ctx.fillStyle = fg; ctx.fill();
+        }
+        /* 底部：得分率 / 距满分 */
+        var footY = barY + barH + 7 + 12;
         ctx.textAlign = 'left';
-        ctx.fillText('距满分 ' + (s.full-s.value) + ' 分', x+p, yy+h-10);
+        ctx.font = '600 10.5px ' + FONT;
+        ctx.fillStyle = C.ink3;
+        ctx.fillText('得分率 ', x + p, footY);
+        var lblW = ctx.measureText('得分率 ').width;
+        ctx.font = '700 11.5px ' + FONT;
+        ctx.fillStyle = C.footB;
+        ctx.fillText((r*100).toFixed(1) + '%', x + p + lblW, footY);
+        ctx.font = '600 10.5px ' + FONT;
+        ctx.fillStyle = C.ink3;
         ctx.textAlign = 'right';
-        ctx.fillText('满分 ' + s.full, x+w-p, yy+h-10);
+        ctx.fillText('距满分 ' + (s.full - s.value) + ' 分', x + w - p, footY);
+        ctx.textAlign = 'left';
       }
-      sc.subs.forEach(function(s, i){
-        var col = i % cols, row = Math.floor(i/cols);
-        drawCard(padX + col*(cardW+cardGap), y + row*(cardH+cardGap), cardW, cardH, s);
+      subs.forEach(function(s, i){
+        var col = i % cols, row = Math.floor(i / cols);
+        drawCard(padX + col*(cardW + gap), y + row*(cardH + gap), cardW, cardH, s);
       });
 
       canvas.toBlob(function(blob){
@@ -4911,7 +5014,6 @@
       scToast('导出失败，请重试');
     }
   }
-
   /* ================= 功能三：初始化 ================= */
   function scInit(){
     $('#scTotal').value = sc.total;
